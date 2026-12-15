@@ -1,0 +1,2154 @@
+{
+ "version": "5.2",
+ "period": {
+  "from": "2026-11-15 22:08:48",
+  "to": "2026-12-01 09:55:55"
+ },
+ "archived_at": "2026-12-01 09:55:55",
+ "league": {
+  "initial_capital": 20000000,
+  "final_equity": 13374096,
+  "ret_pct": -33.13,
+  "trades": 1285,
+  "wins": 483,
+  "losses": 802,
+  "realized_pnl": -6622145.91,
+  "max_drawdown_pct": 33.48
+ },
+ "retired_totals": {
+  "count": 1,
+  "initial_capital": 2000000,
+  "final_equity": 1573491,
+  "trades": 40,
+  "realized_pnl": -426509,
+  "ret_pct": -21.33
+ },
+ "note": "v5.2 리그의 최종 성적표. `alt_rs`는 퇴출되어 그 손익은 이후 집계에서 빠지고, 잔고·전적은 `confirmed_surge` 계좌가 이어받는다(총자산 불변). 나머지 9계좌는 규칙만 손질되어 계속 기록된다.",
+ "fill_model": {
+  "fee_round_trip_pct": 0.1,
+  "spread": "왕복 호가 1틱 (매수 +0.5틱 / 매도 -0.5틱)"
+ },
+ "strategies": [
+  {
+   "key": "3m",
+   "label": "300만↑",
+   "name": "300만↑ 급등 추격",
+   "style": "공격형 · 초민감 스캘핑",
+   "decision": "kept",
+   "diagnosis": "개념·밴드는 유지하고 추격 상한(3분 +1.5%)·비용 상한(0.25%)·1일 상한(8~10회)만 조였다.",
+   "initial_capital": 2000000,
+   "final_equity": 1009607,
+   "ret_pct": -49.52,
+   "trades": 168,
+   "wins": 53,
+   "losses": 115,
+   "win_rate_pct": 31.5,
+   "realized_pnl": -990393,
+   "max_drawdown_pct": 53.22,
+   "exit_kinds": {
+    "TARGET": 3,
+    "STOP_LOSS": 2,
+    "TRAILING": 4,
+    "TIME": 11
+   },
+   "recent_window": {
+    "n": 20,
+    "time_exit_pct": 55.0,
+    "avg_gain_pct": 0.072,
+    "sells": [
+     {
+      "exit_time": "2026-11-19 02:39:47",
+      "market": "KRW-PIEVERSE",
+      "name": "파이버스",
+      "gain_pct": 1.44,
+      "pnl_krw": 13636,
+      "hold_min": 9.6,
+      "exit_kind": "TARGET"
+     },
+     {
+      "exit_time": "2026-11-19 02:43:30",
+      "market": "KRW-PIEVERSE",
+      "name": "파이버스",
+      "gain_pct": -1.52,
+      "pnl_krw": -16656,
+      "hold_min": 3.4,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-19 03:42:58",
+      "market": "KRW-PIEVERSE",
+      "name": "파이버스",
+      "gain_pct": 0.63,
+      "pnl_krw": 5315,
+      "hold_min": 5.5,
+      "exit_kind": "TRAILING"
+     },
+     {
+      "exit_time": "2026-11-19 03:58:02",
+      "market": "KRW-PIEVERSE",
+      "name": "파이버스",
+      "gain_pct": -0.66,
+      "pnl_krw": -7752,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-19 04:13:10",
+      "market": "KRW-PIEVERSE",
+      "name": "파이버스",
+      "gain_pct": -0.88,
+      "pnl_krw": -9893,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-19 07:39:42",
+      "market": "KRW-PIEVERSE",
+      "name": "파이버스",
+      "gain_pct": 0.6,
+      "pnl_krw": 5008,
+      "hold_min": 0.9,
+      "exit_kind": "TRAILING"
+     },
+     {
+      "exit_time": "2026-11-19 07:41:09",
+      "market": "KRW-PIEVERSE",
+      "name": "파이버스",
+      "gain_pct": 0.55,
+      "pnl_krw": 4540,
+      "hold_min": 0.9,
+      "exit_kind": "TRAILING"
+     },
+     {
+      "exit_time": "2026-11-19 08:19:37",
+      "market": "KRW-SOL",
+      "name": "솔라나",
+      "gain_pct": -0.11,
+      "pnl_krw": -2123,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-19 08:34:19",
+      "market": "KRW-NEAR",
+      "name": "니어프로토콜",
+      "gain_pct": 0.18,
+      "pnl_krw": 793,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-19 08:48:39",
+      "market": "KRW-MEGA",
+      "name": "메가이더",
+      "gain_pct": 0.13,
+      "pnl_krw": 315,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-20 00:15:50",
+      "market": "KRW-ETH",
+      "name": "이더리움",
+      "gain_pct": -1.02,
+      "pnl_krw": -11281,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-20 02:45:55",
+      "market": "KRW-TRUST",
+      "name": "인튜이션",
+      "gain_pct": -0.13,
+      "pnl_krw": -2317,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-20 03:38:38",
+      "market": "KRW-BTC",
+      "name": "비트코인",
+      "gain_pct": 0.13,
+      "pnl_krw": 260,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-20 07:38:01",
+      "market": "KRW-PIEVERSE",
+      "name": "파이버스",
+      "gain_pct": 0.32,
+      "pnl_krw": 2199,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-20 08:28:09",
+      "market": "KRW-NEAR",
+      "name": "니어프로토콜",
+      "gain_pct": -0.23,
+      "pnl_krw": -3286,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-20 09:13:52",
+      "market": "KRW-NEAR",
+      "name": "니어프로토콜",
+      "gain_pct": -0.23,
+      "pnl_krw": -3264,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-20 09:22:36",
+      "market": "KRW-UP2",
+      "name": "슈퍼폼",
+      "gain_pct": 0.77,
+      "pnl_krw": 6669,
+      "hold_min": 6.0,
+      "exit_kind": "TRAILING"
+     },
+     {
+      "exit_time": "2026-11-20 09:36:42",
+      "market": "KRW-POD",
+      "name": "돌핀",
+      "gain_pct": -1.42,
+      "pnl_krw": -15204,
+      "hold_min": 6.3,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-20 09:49:43",
+      "market": "KRW-META2",
+      "name": "메타다오",
+      "gain_pct": 1.45,
+      "pnl_krw": 13278,
+      "hold_min": 1.0,
+      "exit_kind": "TARGET"
+     },
+     {
+      "exit_time": "2026-11-20 09:50:34",
+      "market": "KRW-META2",
+      "name": "메타다오",
+      "gain_pct": 1.45,
+      "pnl_krw": 13467,
+      "hold_min": 0.8,
+      "exit_kind": "TARGET"
+     }
+    ]
+   },
+   "open_position_at_archive": null
+  },
+  {
+   "key": "10m",
+   "label": "1,000만↑",
+   "name": "1,000만↑ 급등 추격",
+   "style": "균형형 · 중형 슈팅",
+   "decision": "kept",
+   "diagnosis": "개념·밴드는 유지하고 추격 상한(3분 +1.5%)·비용 상한(0.25%)·1일 상한(8~10회)만 조였다.",
+   "initial_capital": 2000000,
+   "final_equity": 978826,
+   "ret_pct": -51.06,
+   "trades": 275,
+   "wins": 111,
+   "losses": 164,
+   "win_rate_pct": 40.4,
+   "realized_pnl": -1021174,
+   "max_drawdown_pct": 55.3,
+   "exit_kinds": {
+    "TRAILING": 5,
+    "STOP_LOSS": 4,
+    "TIME": 7,
+    "TARGET": 4
+   },
+   "recent_window": {
+    "n": 20,
+    "time_exit_pct": 35.0,
+    "avg_gain_pct": 0.256,
+    "sells": [
+     {
+      "exit_time": "2026-11-20 16:01:01",
+      "market": "KRW-PIEVERSE",
+      "name": "파이버스",
+      "gain_pct": 0.73,
+      "pnl_krw": 6002,
+      "hold_min": 0.9,
+      "exit_kind": "TRAILING"
+     },
+     {
+      "exit_time": "2026-11-20 17:02:27",
+      "market": "KRW-PIEVERSE",
+      "name": "파이버스",
+      "gain_pct": -1.51,
+      "pnl_krw": -15402,
+      "hold_min": 8.9,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-20 17:21:10",
+      "market": "KRW-ETH",
+      "name": "이더리움",
+      "gain_pct": -0.21,
+      "pnl_krw": -2910,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-20 17:38:29",
+      "market": "KRW-PIEVERSE",
+      "name": "파이버스",
+      "gain_pct": 0.24,
+      "pnl_krw": 1291,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-20 17:52:27",
+      "market": "KRW-META2",
+      "name": "메타다오",
+      "gain_pct": -1.47,
+      "pnl_krw": -14736,
+      "hold_min": 6.6,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-20 18:22:00",
+      "market": "KRW-ETH",
+      "name": "이더리움",
+      "gain_pct": 0.0,
+      "pnl_krw": -924,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-20 18:23:12",
+      "market": "KRW-META2",
+      "name": "메타다오",
+      "gain_pct": 1.55,
+      "pnl_krw": 13407,
+      "hold_min": 0.2,
+      "exit_kind": "TARGET"
+     },
+     {
+      "exit_time": "2026-11-20 18:41:43",
+      "market": "KRW-TRUST",
+      "name": "인튜이션",
+      "gain_pct": 0.14,
+      "pnl_krw": 405,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-20 18:56:39",
+      "market": "KRW-PROS",
+      "name": "파로스",
+      "gain_pct": 1.54,
+      "pnl_krw": 13465,
+      "hold_min": 0.5,
+      "exit_kind": "TARGET"
+     },
+     {
+      "exit_time": "2026-11-20 18:57:37",
+      "market": "KRW-PROS",
+      "name": "파로스",
+      "gain_pct": 1.54,
+      "pnl_krw": 13666,
+      "hold_min": 0.9,
+      "exit_kind": "TARGET"
+     },
+     {
+      "exit_time": "2026-11-20 19:02:52",
+      "market": "KRW-BREV",
+      "name": "브레비스",
+      "gain_pct": 0.4,
+      "pnl_krw": 2929,
+      "hold_min": 4.9,
+      "exit_kind": "TRAILING"
+     },
+     {
+      "exit_time": "2026-11-20 19:15:04",
+      "market": "KRW-BREV",
+      "name": "브레비스",
+      "gain_pct": 0.95,
+      "pnl_krw": 8252,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-20 19:23:49",
+      "market": "KRW-PROS",
+      "name": "파로스",
+      "gain_pct": 1.11,
+      "pnl_krw": 9856,
+      "hold_min": 1.6,
+      "exit_kind": "TRAILING"
+     },
+     {
+      "exit_time": "2026-11-20 19:38:21",
+      "market": "KRW-NEAR",
+      "name": "니어프로토콜",
+      "gain_pct": 0.61,
+      "pnl_krw": 5028,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-20 19:44:52",
+      "market": "KRW-META2",
+      "name": "메타다오",
+      "gain_pct": -1.86,
+      "pnl_krw": -19383,
+      "hold_min": 2.6,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-20 20:17:42",
+      "market": "KRW-PROS",
+      "name": "파로스",
+      "gain_pct": -1.47,
+      "pnl_krw": -15257,
+      "hold_min": 3.1,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-20 20:30:26",
+      "market": "KRW-PIEVERSE",
+      "name": "파이버스",
+      "gain_pct": 1.53,
+      "pnl_krw": 13649,
+      "hold_min": 1.3,
+      "exit_kind": "TARGET"
+     },
+     {
+      "exit_time": "2026-11-20 20:36:41",
+      "market": "KRW-PROS",
+      "name": "파로스",
+      "gain_pct": 1.01,
+      "pnl_krw": 8804,
+      "hold_min": 5.6,
+      "exit_kind": "TRAILING"
+     },
+     {
+      "exit_time": "2026-11-20 20:52:54",
+      "market": "KRW-PIEVERSE",
+      "name": "파이버스",
+      "gain_pct": 0.58,
+      "pnl_krw": 4733,
+      "hold_min": 7.9,
+      "exit_kind": "TRAILING"
+     },
+     {
+      "exit_time": "2026-11-20 21:39:06",
+      "market": "KRW-MEGA",
+      "name": "메가이더",
+      "gain_pct": -0.29,
+      "pnl_krw": -3793,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     }
+    ]
+   },
+   "open_position_at_archive": null
+  },
+  {
+   "key": "30m",
+   "label": "3,000만↑",
+   "name": "대형주 10분 레인지 역추세",
+   "style": "역추세 · 대형주 레인지",
+   "decision": "rebuilt",
+   "diagnosis": "최근 20청산 3승 17패 · 건당 -0.27%, PF 0.05. 진입 20건 전부 3분 변동이 마이너스(-0.38~0.00%) — 하락 중 눌림을 사는 '떨어지는 칼날'이었다. 손절 5건 -52,670원, 시간초과 15건 -36,056원.",
+   "initial_capital": 2000000,
+   "final_equity": 1602729,
+   "ret_pct": -19.86,
+   "trades": 85,
+   "wins": 22,
+   "losses": 63,
+   "win_rate_pct": 25.9,
+   "realized_pnl": -397271,
+   "max_drawdown_pct": 20.42,
+   "exit_kinds": {
+    "TIME": 15,
+    "STOP_LOSS": 5
+   },
+   "recent_window": {
+    "n": 20,
+    "time_exit_pct": 75.0,
+    "avg_gain_pct": -0.17,
+    "sells": [
+     {
+      "exit_time": "2026-11-18 10:41:13",
+      "market": "KRW-SOL",
+      "name": "솔라나",
+      "gain_pct": -0.25,
+      "pnl_krw": -5868,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-18 14:49:10",
+      "market": "KRW-SOL",
+      "name": "솔라나",
+      "gain_pct": -0.34,
+      "pnl_krw": -7456,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-18 15:13:47",
+      "market": "KRW-SOL",
+      "name": "솔라나",
+      "gain_pct": -0.15,
+      "pnl_krw": -4150,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-18 16:05:14",
+      "market": "KRW-SOL",
+      "name": "솔라나",
+      "gain_pct": 0.25,
+      "pnl_krw": 2461,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-19 02:46:24",
+      "market": "KRW-SOL",
+      "name": "솔라나",
+      "gain_pct": -0.53,
+      "pnl_krw": -10515,
+      "hold_min": 7.9,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-19 09:08:08",
+      "market": "KRW-ETH",
+      "name": "이더리움",
+      "gain_pct": -0.54,
+      "pnl_krw": -10626,
+      "hold_min": 6.7,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-19 09:25:09",
+      "market": "KRW-BTC",
+      "name": "비트코인",
+      "gain_pct": -0.05,
+      "pnl_krw": -2528,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-19 10:28:09",
+      "market": "KRW-ETH",
+      "name": "이더리움",
+      "gain_pct": -0.54,
+      "pnl_krw": -10520,
+      "hold_min": 12.0,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-19 14:06:00",
+      "market": "KRW-ETH",
+      "name": "이더리움",
+      "gain_pct": 0.04,
+      "pnl_krw": -969,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-19 21:13:12",
+      "market": "KRW-ETH",
+      "name": "이더리움",
+      "gain_pct": 0.08,
+      "pnl_krw": -299,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-19 21:38:01",
+      "market": "KRW-ETH",
+      "name": "이더리움",
+      "gain_pct": 0.04,
+      "pnl_krw": -968,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-19 22:39:08",
+      "market": "KRW-ETH",
+      "name": "이더리움",
+      "gain_pct": 0.04,
+      "pnl_krw": -969,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-19 23:53:17",
+      "market": "KRW-ETH",
+      "name": "이더리움",
+      "gain_pct": -0.16,
+      "pnl_krw": -4319,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-20 09:42:41",
+      "market": "KRW-ETH",
+      "name": "이더리움",
+      "gain_pct": -0.13,
+      "pnl_krw": -3688,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-20 10:23:50",
+      "market": "KRW-BTC",
+      "name": "비트코인",
+      "gain_pct": 0.16,
+      "pnl_krw": 911,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-20 10:53:12",
+      "market": "KRW-ETH",
+      "name": "이더리움",
+      "gain_pct": -0.55,
+      "pnl_krw": -10520,
+      "hold_min": 11.6,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-20 12:10:46",
+      "market": "KRW-ETH",
+      "name": "이더리움",
+      "gain_pct": -0.55,
+      "pnl_krw": -10489,
+      "hold_min": 6.7,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-20 12:46:52",
+      "market": "KRW-ETH",
+      "name": "이더리움",
+      "gain_pct": 0.17,
+      "pnl_krw": 1109,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-20 13:15:44",
+      "market": "KRW-ETH",
+      "name": "이더리움",
+      "gain_pct": -0.21,
+      "pnl_krw": -5017,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-20 21:17:13",
+      "market": "KRW-BTC",
+      "name": "비트코인",
+      "gain_pct": -0.17,
+      "pnl_krw": -4306,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     }
+    ]
+   },
+   "open_position_at_archive": null
+  },
+  {
+   "key": "panic_bounce",
+   "label": "투매 반등",
+   "name": "투매 과매도 반등",
+   "style": "역추세 · 급락 되돌림",
+   "decision": "rebuilt",
+   "diagnosis": "최근 20청산 9승 11패 · 건당 -0.46%, 누적 -1,307,712원(계좌 -65%). 설계 손절 -1.25%가 실현 -1.48%로 밀려 손익비 0.46. 비용 게이트가 없어 왕복비용 0.32~0.53% 종목에서 손실의 62%를 냈다. BTC 하락장 단독 가동 시 얕은 반등을 사는 구조.",
+   "initial_capital": 2000000,
+   "final_equity": 691942,
+   "ret_pct": -65.4,
+   "trades": 240,
+   "wins": 114,
+   "losses": 126,
+   "win_rate_pct": 47.5,
+   "realized_pnl": -1307712,
+   "max_drawdown_pct": 69.79,
+   "exit_kinds": {
+    "TARGET": 1,
+    "TRAILING": 6,
+    "STOP_LOSS": 9,
+    "TIME": 4
+   },
+   "recent_window": {
+    "n": 20,
+    "time_exit_pct": 20.0,
+    "avg_gain_pct": -0.356,
+    "sells": [
+     {
+      "exit_time": "2026-11-20 13:55:04",
+      "market": "KRW-WAVES",
+      "name": "웨이브",
+      "gain_pct": 1.6,
+      "pnl_krw": 11352,
+      "hold_min": 1.9,
+      "exit_kind": "TARGET"
+     },
+     {
+      "exit_time": "2026-11-20 13:57:05",
+      "market": "KRW-MMT",
+      "name": "모멘텀",
+      "gain_pct": 0.58,
+      "pnl_krw": 3713,
+      "hold_min": 1.3,
+      "exit_kind": "TRAILING"
+     },
+     {
+      "exit_time": "2026-11-20 13:57:43",
+      "market": "KRW-WAVES",
+      "name": "웨이브",
+      "gain_pct": 0.86,
+      "pnl_krw": 5881,
+      "hold_min": 0.6,
+      "exit_kind": "TRAILING"
+     },
+     {
+      "exit_time": "2026-11-20 14:00:09",
+      "market": "KRW-WAVES",
+      "name": "웨이브",
+      "gain_pct": -1.71,
+      "pnl_krw": -14135,
+      "hold_min": 1.7,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-20 14:27:51",
+      "market": "KRW-PIEVERSE",
+      "name": "파이버스",
+      "gain_pct": -1.4,
+      "pnl_krw": -11518,
+      "hold_min": 0.4,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-20 15:29:03",
+      "market": "KRW-META2",
+      "name": "메타다오",
+      "gain_pct": 0.51,
+      "pnl_krw": 3124,
+      "hold_min": 7.1,
+      "exit_kind": "TRAILING"
+     },
+     {
+      "exit_time": "2026-11-20 16:27:01",
+      "market": "KRW-BMT",
+      "name": "버블맵스",
+      "gain_pct": -0.66,
+      "pnl_krw": -5730,
+      "hold_min": 15.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-20 16:41:59",
+      "market": "KRW-IRYS",
+      "name": "아이리스",
+      "gain_pct": -1.57,
+      "pnl_krw": -12584,
+      "hold_min": 2.0,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-20 17:15:58",
+      "market": "KRW-IRYS",
+      "name": "아이리스",
+      "gain_pct": -1.58,
+      "pnl_krw": -12410,
+      "hold_min": 0.8,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-20 17:24:32",
+      "market": "KRW-PUFFER",
+      "name": "퍼퍼",
+      "gain_pct": -1.59,
+      "pnl_krw": -12275,
+      "hold_min": 1.6,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-20 17:57:44",
+      "market": "KRW-META2",
+      "name": "메타다오",
+      "gain_pct": -1.33,
+      "pnl_krw": -10223,
+      "hold_min": 3.3,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-20 18:08:04",
+      "market": "KRW-MMT",
+      "name": "모멘텀",
+      "gain_pct": 0.91,
+      "pnl_krw": 5704,
+      "hold_min": 4.1,
+      "exit_kind": "TRAILING"
+     },
+     {
+      "exit_time": "2026-11-20 18:15:34",
+      "market": "KRW-PIEVERSE",
+      "name": "파이버스",
+      "gain_pct": -1.35,
+      "pnl_krw": -10306,
+      "hold_min": 2.9,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-20 18:34:01",
+      "market": "KRW-META2",
+      "name": "메타다오",
+      "gain_pct": -1.32,
+      "pnl_krw": -9897,
+      "hold_min": 0.7,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-20 18:46:43",
+      "market": "KRW-MMT",
+      "name": "모멘텀",
+      "gain_pct": -1.48,
+      "pnl_krw": -10904,
+      "hold_min": 3.6,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-20 19:14:16",
+      "market": "KRW-META2",
+      "name": "메타다오",
+      "gain_pct": 0.39,
+      "pnl_krw": 1962,
+      "hold_min": 15.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-20 19:36:35",
+      "market": "KRW-CASHCAT",
+      "name": "캐시캣",
+      "gain_pct": 0.17,
+      "pnl_krw": 481,
+      "hold_min": 15.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-20 19:44:54",
+      "market": "KRW-PROS",
+      "name": "파로스",
+      "gain_pct": 1.13,
+      "pnl_krw": 7032,
+      "hold_min": 8.2,
+      "exit_kind": "TRAILING"
+     },
+     {
+      "exit_time": "2026-11-20 20:02:05",
+      "market": "KRW-META2",
+      "name": "메타다오",
+      "gain_pct": -0.19,
+      "pnl_krw": -2015,
+      "hold_min": 15.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-20 21:20:09",
+      "market": "KRW-MMT",
+      "name": "모멘텀",
+      "gain_pct": 0.92,
+      "pnl_krw": 5617,
+      "hold_min": 2.3,
+      "exit_kind": "TRAILING"
+     }
+    ]
+   },
+   "open_position_at_archive": {
+    "market": "KRW-ATOM",
+    "name": "코스모스",
+    "entry_time": "2026-12-01 09:55:53",
+    "entry_price": 2039.5,
+    "price_at_archive": 2039.5,
+    "unrealized_pct": 0.0
+   }
+  },
+  {
+   "key": "pullback_reentry",
+   "label": "눌림 재진입",
+   "name": "눌림목 재진입",
+   "style": "추세추종 · 눌림 매수",
+   "decision": "rebuilt",
+   "diagnosis": "최근 20청산 11승 9패 · 건당 -0.29%. 손절 6건이 -152,356원으로 이익(8건 +54,986원)의 3배. 실현 손절 -1.58% > 설계 -1.4%.",
+   "initial_capital": 2000000,
+   "final_equity": 1419690,
+   "ret_pct": -29.02,
+   "trades": 120,
+   "wins": 52,
+   "losses": 68,
+   "win_rate_pct": 43.3,
+   "realized_pnl": -580310,
+   "max_drawdown_pct": 29.43,
+   "exit_kinds": {
+    "TRAILING": 8,
+    "TARGET": 1,
+    "TIME": 5,
+    "STOP_LOSS": 6
+   },
+   "recent_window": {
+    "n": 20,
+    "time_exit_pct": 25.0,
+    "avg_gain_pct": -0.184,
+    "sells": [
+     {
+      "exit_time": "2026-11-19 08:13:51",
+      "market": "KRW-PROS",
+      "name": "파로스",
+      "gain_pct": 0.9,
+      "pnl_krw": 11969,
+      "hold_min": 2.9,
+      "exit_kind": "TRAILING"
+     },
+     {
+      "exit_time": "2026-11-19 08:23:32",
+      "market": "KRW-PIEVERSE",
+      "name": "파이버스",
+      "gain_pct": 0.63,
+      "pnl_krw": 8011,
+      "hold_min": 1.1,
+      "exit_kind": "TRAILING"
+     },
+     {
+      "exit_time": "2026-11-19 08:34:32",
+      "market": "KRW-META2",
+      "name": "메타다오",
+      "gain_pct": 0.34,
+      "pnl_krw": 3669,
+      "hold_min": 10.0,
+      "exit_kind": "TRAILING"
+     },
+     {
+      "exit_time": "2026-11-19 08:57:42",
+      "market": "KRW-ZKC",
+      "name": "바운드리스",
+      "gain_pct": 0.0,
+      "pnl_krw": -1528,
+      "hold_min": 11.2,
+      "exit_kind": "TRAILING"
+     },
+     {
+      "exit_time": "2026-11-19 09:00:06",
+      "market": "KRW-QUID",
+      "name": "스퀴드",
+      "gain_pct": 1.63,
+      "pnl_krw": 23280,
+      "hold_min": 1.6,
+      "exit_kind": "TARGET"
+     },
+     {
+      "exit_time": "2026-11-19 09:01:20",
+      "market": "KRW-UP2",
+      "name": "슈퍼폼",
+      "gain_pct": 0.73,
+      "pnl_krw": 9679,
+      "hold_min": 0.9,
+      "exit_kind": "TRAILING"
+     },
+     {
+      "exit_time": "2026-11-19 09:04:40",
+      "market": "KRW-ZKP",
+      "name": "지케이패스",
+      "gain_pct": 0.63,
+      "pnl_krw": 8210,
+      "hold_min": 2.4,
+      "exit_kind": "TRAILING"
+     },
+     {
+      "exit_time": "2026-11-19 09:08:27",
+      "market": "KRW-MPLX",
+      "name": "메타플렉스",
+      "gain_pct": 0.59,
+      "pnl_krw": 7663,
+      "hold_min": 3.7,
+      "exit_kind": "TRAILING"
+     },
+     {
+      "exit_time": "2026-11-20 03:38:41",
+      "market": "KRW-PIEVERSE",
+      "name": "파이버스",
+      "gain_pct": 0.46,
+      "pnl_krw": 5657,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-20 03:45:11",
+      "market": "KRW-MMT",
+      "name": "모멘텀",
+      "gain_pct": -1.66,
+      "pnl_krw": -27752,
+      "hold_min": 1.5,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-20 07:37:27",
+      "market": "KRW-SKY",
+      "name": "스카이프로토콜",
+      "gain_pct": 0.15,
+      "pnl_krw": 851,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-20 08:33:02",
+      "market": "KRW-BIRB",
+      "name": "문버드",
+      "gain_pct": -0.63,
+      "pnl_krw": -11387,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-20 09:02:24",
+      "market": "KRW-QUID",
+      "name": "스퀴드",
+      "gain_pct": -1.54,
+      "pnl_krw": -25348,
+      "hold_min": 0.8,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-20 09:09:45",
+      "market": "KRW-MPLX",
+      "name": "메타플렉스",
+      "gain_pct": 0.58,
+      "pnl_krw": 7313,
+      "hold_min": 1.1,
+      "exit_kind": "TRAILING"
+     },
+     {
+      "exit_time": "2026-11-20 09:21:56",
+      "market": "KRW-BIRB",
+      "name": "문버드",
+      "gain_pct": -1.49,
+      "pnl_krw": -24177,
+      "hold_min": 9.9,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-20 09:41:25",
+      "market": "KRW-IOTA",
+      "name": "아이오타",
+      "gain_pct": -0.44,
+      "pnl_krw": -8112,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-20 09:45:43",
+      "market": "KRW-PIEVERSE",
+      "name": "파이버스",
+      "gain_pct": -1.56,
+      "pnl_krw": -24771,
+      "hold_min": 2.6,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-20 09:52:31",
+      "market": "KRW-META2",
+      "name": "메타다오",
+      "gain_pct": -1.49,
+      "pnl_krw": -23282,
+      "hold_min": 1.1,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-20 10:09:39",
+      "market": "KRW-MEGA",
+      "name": "메가이더",
+      "gain_pct": 0.25,
+      "pnl_krw": 2161,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-20 10:21:45",
+      "market": "KRW-KAVA",
+      "name": "카바",
+      "gain_pct": -1.77,
+      "pnl_krw": -27026,
+      "hold_min": 0.8,
+      "exit_kind": "STOP_LOSS"
+     }
+    ]
+   },
+   "open_position_at_archive": null
+  },
+  {
+   "key": "vwap_breakout",
+   "label": "VWAP 돌파",
+   "name": "실시간 VWAP 돌파",
+   "style": "추세추종 · 평균가 돌파",
+   "decision": "rebuilt",
+   "diagnosis": "최근 20청산 13승 7패 · 건당 -0.06% (거의 본전). 목표 4건 +74,294원 vs 손절 7건 -152,456원 — 이익은 잘 챙기는데 손절이 크다.",
+   "initial_capital": 2000000,
+   "final_equity": 1390679,
+   "ret_pct": -30.47,
+   "trades": 115,
+   "wins": 44,
+   "losses": 71,
+   "win_rate_pct": 38.3,
+   "realized_pnl": -609321,
+   "max_drawdown_pct": 33.65,
+   "exit_kinds": {
+    "TRAILING": 6,
+    "TIME": 3,
+    "TARGET": 4,
+    "STOP_LOSS": 7
+   },
+   "recent_window": {
+    "n": 20,
+    "time_exit_pct": 15.0,
+    "avg_gain_pct": 0.044,
+    "sells": [
+     {
+      "exit_time": "2026-11-19 07:39:57",
+      "market": "KRW-PIEVERSE",
+      "name": "파이버스",
+      "gain_pct": 0.54,
+      "pnl_krw": 6135,
+      "hold_min": 1.0,
+      "exit_kind": "TRAILING"
+     },
+     {
+      "exit_time": "2026-11-19 08:56:34",
+      "market": "KRW-PIEVERSE",
+      "name": "파이버스",
+      "gain_pct": 0.23,
+      "pnl_krw": 1828,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-19 09:00:06",
+      "market": "KRW-QUID",
+      "name": "스퀴드",
+      "gain_pct": 1.43,
+      "pnl_krw": 18780,
+      "hold_min": 0.0,
+      "exit_kind": "TARGET"
+     },
+     {
+      "exit_time": "2026-11-19 09:00:36",
+      "market": "KRW-META2",
+      "name": "메타다오",
+      "gain_pct": -1.59,
+      "pnl_krw": -24292,
+      "hold_min": 0.5,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-19 09:13:20",
+      "market": "KRW-KAVA",
+      "name": "카바",
+      "gain_pct": -1.39,
+      "pnl_krw": -21043,
+      "hold_min": 7.0,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-19 09:22:03",
+      "market": "KRW-MOCA",
+      "name": "모카네트워크",
+      "gain_pct": 0.53,
+      "pnl_krw": 5944,
+      "hold_min": 3.4,
+      "exit_kind": "TRAILING"
+     },
+     {
+      "exit_time": "2026-11-19 09:31:48",
+      "market": "KRW-PROS",
+      "name": "파로스",
+      "gain_pct": -1.42,
+      "pnl_krw": -21215,
+      "hold_min": 7.0,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-19 09:40:08",
+      "market": "KRW-MPLX",
+      "name": "메타플렉스",
+      "gain_pct": 1.44,
+      "pnl_krw": 18444,
+      "hold_min": 2.3,
+      "exit_kind": "TARGET"
+     },
+     {
+      "exit_time": "2026-11-20 03:41:00",
+      "market": "KRW-SKY",
+      "name": "스카이프로토콜",
+      "gain_pct": -1.46,
+      "pnl_krw": -21762,
+      "hold_min": 5.1,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-20 07:46:13",
+      "market": "KRW-POD",
+      "name": "돌핀",
+      "gain_pct": 0.53,
+      "pnl_krw": 5947,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-20 09:03:28",
+      "market": "KRW-CP",
+      "name": "클러스터프로토콜",
+      "gain_pct": 1.44,
+      "pnl_krw": 18462,
+      "hold_min": 0.3,
+      "exit_kind": "TARGET"
+     },
+     {
+      "exit_time": "2026-11-20 09:16:05",
+      "market": "KRW-PROS",
+      "name": "파로스",
+      "gain_pct": -1.48,
+      "pnl_krw": -22021,
+      "hold_min": 11.7,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-20 09:30:30",
+      "market": "KRW-POD",
+      "name": "돌핀",
+      "gain_pct": 0.9,
+      "pnl_krw": 10999,
+      "hold_min": 0.3,
+      "exit_kind": "TRAILING"
+     },
+     {
+      "exit_time": "2026-11-20 09:33:13",
+      "market": "KRW-META2",
+      "name": "메타다오",
+      "gain_pct": -1.51,
+      "pnl_krw": -22310,
+      "hold_min": 0.4,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-20 09:51:34",
+      "market": "KRW-CP",
+      "name": "클러스터프로토콜",
+      "gain_pct": 0.6,
+      "pnl_krw": 6851,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-20 10:05:07",
+      "market": "KRW-TRUST",
+      "name": "인튜이션",
+      "gain_pct": -1.35,
+      "pnl_krw": -19813,
+      "hold_min": 3.3,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-20 10:23:37",
+      "market": "KRW-PROS",
+      "name": "파로스",
+      "gain_pct": 0.67,
+      "pnl_krw": 7728,
+      "hold_min": 6.2,
+      "exit_kind": "TRAILING"
+     },
+     {
+      "exit_time": "2026-11-20 10:53:15",
+      "market": "KRW-META2",
+      "name": "메타다오",
+      "gain_pct": 0.76,
+      "pnl_krw": 8928,
+      "hold_min": 8.1,
+      "exit_kind": "TRAILING"
+     },
+     {
+      "exit_time": "2026-11-20 11:55:12",
+      "market": "KRW-POD",
+      "name": "돌핀",
+      "gain_pct": 0.56,
+      "pnl_krw": 6208,
+      "hold_min": 0.9,
+      "exit_kind": "TRAILING"
+     },
+     {
+      "exit_time": "2026-11-20 12:00:32",
+      "market": "KRW-META2",
+      "name": "메타다오",
+      "gain_pct": 1.46,
+      "pnl_krw": 18608,
+      "hold_min": 2.8,
+      "exit_kind": "TARGET"
+     }
+    ]
+   },
+   "open_position_at_archive": null
+  },
+  {
+   "key": "bb_squeeze",
+   "label": "BB 스퀴즈",
+   "name": "1분봉 볼린저 스퀴즈 돌파",
+   "style": "변동성 확장 · 밴드 돌파",
+   "decision": "rebuilt",
+   "diagnosis": "최근 20청산 4승 16패 · 건당 -0.52%, PF 0.24. 손절 6건 -151,441원, 시간초과 11건 -57,292원. 3분 변동 +11.5%까지 오른 뒤 진입한 건도 있었다(뒷북).",
+   "initial_capital": 2000000,
+   "final_equity": 1520612,
+   "ret_pct": -23.97,
+   "trades": 97,
+   "wins": 30,
+   "losses": 67,
+   "win_rate_pct": 30.9,
+   "realized_pnl": -479388,
+   "max_drawdown_pct": 25.49,
+   "exit_kinds": {
+    "TRAILING": 2,
+    "TIME": 11,
+    "STOP_LOSS": 6,
+    "TARGET": 1
+   },
+   "recent_window": {
+    "n": 20,
+    "time_exit_pct": 55.0,
+    "avg_gain_pct": -0.424,
+    "sells": [
+     {
+      "exit_time": "2026-11-19 07:39:57",
+      "market": "KRW-PIEVERSE",
+      "name": "파이버스",
+      "gain_pct": 0.68,
+      "pnl_krw": 9817,
+      "hold_min": 1.1,
+      "exit_kind": "TRAILING"
+     },
+     {
+      "exit_time": "2026-11-19 07:57:51",
+      "market": "KRW-ZKP",
+      "name": "지케이패스",
+      "gain_pct": -0.44,
+      "pnl_krw": -9108,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-19 08:27:02",
+      "market": "KRW-PIEVERSE",
+      "name": "파이버스",
+      "gain_pct": -1.38,
+      "pnl_krw": -25018,
+      "hold_min": 0.7,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-19 08:44:43",
+      "market": "KRW-PROS",
+      "name": "파로스",
+      "gain_pct": 0.99,
+      "pnl_krw": 14732,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-19 09:01:26",
+      "market": "KRW-PIEVERSE",
+      "name": "파이버스",
+      "gain_pct": -0.81,
+      "pnl_krw": -15310,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-19 09:01:54",
+      "market": "KRW-ZKC",
+      "name": "바운드리스",
+      "gain_pct": -1.5,
+      "pnl_krw": -26630,
+      "hold_min": 0.4,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-19 09:43:12",
+      "market": "KRW-PROS",
+      "name": "파로스",
+      "gain_pct": -1.53,
+      "pnl_krw": -26619,
+      "hold_min": 5.5,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-19 10:46:37",
+      "market": "KRW-PROS",
+      "name": "파로스",
+      "gain_pct": 1.55,
+      "pnl_krw": 23283,
+      "hold_min": 0.7,
+      "exit_kind": "TARGET"
+     },
+     {
+      "exit_time": "2026-11-20 00:08:59",
+      "market": "KRW-PIEVERSE",
+      "name": "파이버스",
+      "gain_pct": -1.37,
+      "pnl_krw": -24024,
+      "hold_min": 2.4,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-20 03:53:15",
+      "market": "KRW-PIEVERSE",
+      "name": "파이버스",
+      "gain_pct": -0.56,
+      "pnl_krw": -10576,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-20 07:48:05",
+      "market": "KRW-PIEVERSE",
+      "name": "파이버스",
+      "gain_pct": -0.39,
+      "pnl_krw": -7876,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-20 10:19:49",
+      "market": "KRW-NEAR",
+      "name": "니어프로토콜",
+      "gain_pct": -0.14,
+      "pnl_krw": -3777,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-20 10:32:48",
+      "market": "KRW-PIEVERSE",
+      "name": "파이버스",
+      "gain_pct": -0.6,
+      "pnl_krw": -11159,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-20 11:52:22",
+      "market": "KRW-SOL",
+      "name": "솔라나",
+      "gain_pct": -0.06,
+      "pnl_krw": -2539,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-20 12:51:25",
+      "market": "KRW-PIEVERSE",
+      "name": "파이버스",
+      "gain_pct": -0.1,
+      "pnl_krw": -3135,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-20 15:02:43",
+      "market": "KRW-META2",
+      "name": "메타다오",
+      "gain_pct": -1.39,
+      "pnl_krw": -23451,
+      "hold_min": 1.8,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-20 16:01:42",
+      "market": "KRW-PIEVERSE",
+      "name": "파이버스",
+      "gain_pct": 0.49,
+      "pnl_krw": 5967,
+      "hold_min": 1.2,
+      "exit_kind": "TRAILING"
+     },
+     {
+      "exit_time": "2026-11-20 17:24:26",
+      "market": "KRW-BIRB",
+      "name": "문버드",
+      "gain_pct": 0.0,
+      "pnl_krw": -1554,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-20 17:52:23",
+      "market": "KRW-META2",
+      "name": "메타다오",
+      "gain_pct": -1.56,
+      "pnl_krw": -25699,
+      "hold_min": 5.8,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-20 19:09:14",
+      "market": "KRW-PIEVERSE",
+      "name": "파이버스",
+      "gain_pct": -0.36,
+      "pnl_krw": -6990,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     }
+    ]
+   },
+   "open_position_at_archive": null
+  },
+  {
+   "key": "box_breakout",
+   "label": "박스 돌파",
+   "name": "10분 박스권 돌파",
+   "style": "추세추종 · 수축 후 확장",
+   "decision": "new",
+   "diagnosis": "최근 20청산 7승 13패 · 건당 -0.36%. 12분 시간초과 16건 -95,952원 — 박스 돌파 후 확장이 안 오고 제자리로 돌아오는 경우가 대부분이었다.",
+   "initial_capital": 2000000,
+   "final_equity": 1703979,
+   "ret_pct": -14.8,
+   "trades": 68,
+   "wins": 21,
+   "losses": 47,
+   "win_rate_pct": 30.9,
+   "realized_pnl": -296021,
+   "max_drawdown_pct": 14.81,
+   "exit_kinds": {
+    "TIME": 16,
+    "TRAILING": 2,
+    "STOP_LOSS": 2
+   },
+   "recent_window": {
+    "n": 20,
+    "time_exit_pct": 80.0,
+    "avg_gain_pct": -0.255,
+    "sells": [
+     {
+      "exit_time": "2026-11-19 02:44:43",
+      "market": "KRW-ETH",
+      "name": "이더리움",
+      "gain_pct": -0.62,
+      "pnl_krw": -13146,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-19 04:13:08",
+      "market": "KRW-PIEVERSE",
+      "name": "파이버스",
+      "gain_pct": -0.81,
+      "pnl_krw": -16602,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-19 07:39:57",
+      "market": "KRW-PIEVERSE",
+      "name": "파이버스",
+      "gain_pct": 0.68,
+      "pnl_krw": 10457,
+      "hold_min": 1.1,
+      "exit_kind": "TRAILING"
+     },
+     {
+      "exit_time": "2026-11-19 08:18:10",
+      "market": "KRW-ETH",
+      "name": "이더리움",
+      "gain_pct": 0.0,
+      "pnl_krw": -1810,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-19 08:34:19",
+      "market": "KRW-NEAR",
+      "name": "니어프로토콜",
+      "gain_pct": 0.18,
+      "pnl_krw": 1423,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-19 08:51:57",
+      "market": "KRW-XPL",
+      "name": "플라즈마",
+      "gain_pct": 0.64,
+      "pnl_krw": 9738,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-19 08:58:12",
+      "market": "KRW-MPLX",
+      "name": "메타플렉스",
+      "gain_pct": -1.41,
+      "pnl_krw": -27446,
+      "hold_min": 1.9,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-19 09:51:21",
+      "market": "KRW-LA",
+      "name": "라그랑주",
+      "gain_pct": -0.84,
+      "pnl_krw": -16755,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-19 10:26:32",
+      "market": "KRW-MEGA",
+      "name": "메가이더",
+      "gain_pct": -0.25,
+      "pnl_krw": -6287,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-19 11:17:30",
+      "market": "KRW-ERA",
+      "name": "칼데라",
+      "gain_pct": 0.1,
+      "pnl_krw": 16,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-20 00:15:53",
+      "market": "KRW-ETH",
+      "name": "이더리움",
+      "gain_pct": -1.06,
+      "pnl_krw": -20497,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-20 07:40:34",
+      "market": "KRW-ENSO",
+      "name": "엔소",
+      "gain_pct": -0.35,
+      "pnl_krw": -7951,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-20 08:24:19",
+      "market": "KRW-CFG",
+      "name": "센트리퓨즈",
+      "gain_pct": -1.32,
+      "pnl_krw": -24754,
+      "hold_min": 8.3,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-20 09:13:38",
+      "market": "KRW-NEAR",
+      "name": "니어프로토콜",
+      "gain_pct": -0.21,
+      "pnl_krw": -5245,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-20 09:22:36",
+      "market": "KRW-UP2",
+      "name": "슈퍼폼",
+      "gain_pct": 0.77,
+      "pnl_krw": 11511,
+      "hold_min": 6.0,
+      "exit_kind": "TRAILING"
+     },
+     {
+      "exit_time": "2026-11-20 10:12:17",
+      "market": "KRW-NEAR",
+      "name": "니어프로토콜",
+      "gain_pct": 0.18,
+      "pnl_krw": 1441,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-20 12:07:47",
+      "market": "KRW-SUI",
+      "name": "수이",
+      "gain_pct": -0.42,
+      "pnl_krw": -8935,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-20 12:28:52",
+      "market": "KRW-MEGA",
+      "name": "메가이더",
+      "gain_pct": 0.13,
+      "pnl_krw": 495,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-20 15:00:02",
+      "market": "KRW-SOL",
+      "name": "솔라나",
+      "gain_pct": -0.11,
+      "pnl_krw": -3626,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-20 15:42:37",
+      "market": "KRW-ETH",
+      "name": "이더리움",
+      "gain_pct": -0.38,
+      "pnl_krw": -8211,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     }
+    ]
+   },
+   "open_position_at_archive": null
+  },
+  {
+   "key": "alt_rs",
+   "label": "알트 상대강도",
+   "name": "알트-BTC 디커플링 강세",
+   "style": "로테이션 · 상대강도",
+   "decision": "retired",
+   "diagnosis": "40전 12승 28패(승률 30.0%) -21.33%, 건당 -0.600%로 리그 최악. 최근 20청산 중 손절 10건이 -281,911원(그 구간 손실의 138%)이었고, 손절 실현 평균 -1.59%는 설계(-1.3%)보다 0.29%p 나빴다(리그 최대 슬리피지). 3분 상대강도 +1.3%p는 이미 오른 뒤라 진입가가 고점에 붙고, 디커플링이 꺾일 때 손절이 밀린다. 로그에서 이 조건 조합의 기대값이 어느 구간에서도 플러스가 아니었다. → 계좌는 v5.2 아카이브에 보존하고, 잔고·전적은 confirmed_surge가 승계.",
+   "initial_capital": 2000000,
+   "final_equity": 1573491,
+   "ret_pct": -21.33,
+   "trades": 40,
+   "wins": 12,
+   "losses": 28,
+   "win_rate_pct": 30.0,
+   "realized_pnl": -426509,
+   "max_drawdown_pct": 22.34,
+   "exit_kinds": {
+    "TIME": 4,
+    "STOP_LOSS": 10,
+    "TARGET": 3,
+    "TRAILING": 3
+   },
+   "recent_window": {
+    "n": 20,
+    "time_exit_pct": 20.0,
+    "avg_gain_pct": -0.5,
+    "sells": [
+     {
+      "exit_time": "2026-11-17 14:12:59",
+      "market": "KRW-PIEVERSE",
+      "name": "파이버스",
+      "gain_pct": -0.22,
+      "pnl_krw": -5672,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-17 14:36:42",
+      "market": "KRW-CASHCAT",
+      "name": "캐시캣",
+      "gain_pct": -1.41,
+      "pnl_krw": -26718,
+      "hold_min": 2.4,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-18 05:34:16",
+      "market": "KRW-PIEVERSE",
+      "name": "파이버스",
+      "gain_pct": -2.17,
+      "pnl_krw": -39594,
+      "hold_min": 1.6,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-18 06:03:58",
+      "market": "KRW-PIEVERSE",
+      "name": "파이버스",
+      "gain_pct": -1.77,
+      "pnl_krw": -31939,
+      "hold_min": 0.1,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-18 09:00:21",
+      "market": "KRW-ORBS",
+      "name": "오브스",
+      "gain_pct": 1.55,
+      "pnl_krw": 24176,
+      "hold_min": 0.1,
+      "exit_kind": "TARGET"
+     },
+     {
+      "exit_time": "2026-11-18 09:01:33",
+      "market": "KRW-B3",
+      "name": "비쓰리",
+      "gain_pct": -1.49,
+      "pnl_krw": -27029,
+      "hold_min": 0.7,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-18 09:09:03",
+      "market": "KRW-TRUST",
+      "name": "인튜이션",
+      "gain_pct": -1.5,
+      "pnl_krw": -26636,
+      "hold_min": 0.9,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-18 09:22:53",
+      "market": "KRW-SANC",
+      "name": "생텀",
+      "gain_pct": 0.45,
+      "pnl_krw": 5809,
+      "hold_min": 4.3,
+      "exit_kind": "TRAILING"
+     },
+     {
+      "exit_time": "2026-11-19 02:43:30",
+      "market": "KRW-PIEVERSE",
+      "name": "파이버스",
+      "gain_pct": -1.52,
+      "pnl_krw": -26690,
+      "hold_min": 3.4,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-19 07:41:09",
+      "market": "KRW-PIEVERSE",
+      "name": "파이버스",
+      "gain_pct": 0.55,
+      "pnl_krw": 7328,
+      "hold_min": 0.9,
+      "exit_kind": "TRAILING"
+     },
+     {
+      "exit_time": "2026-11-19 08:38:20",
+      "market": "KRW-PIEVERSE",
+      "name": "파이버스",
+      "gain_pct": -0.04,
+      "pnl_krw": -2312,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-19 09:00:06",
+      "market": "KRW-QUID",
+      "name": "스퀴드",
+      "gain_pct": 1.53,
+      "pnl_krw": 23217,
+      "hold_min": 0.0,
+      "exit_kind": "TARGET"
+     },
+     {
+      "exit_time": "2026-11-19 09:01:05",
+      "market": "KRW-UP2",
+      "name": "슈퍼폼",
+      "gain_pct": -1.44,
+      "pnl_krw": -25439,
+      "hold_min": 0.8,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-19 09:15:22",
+      "market": "KRW-KAVA",
+      "name": "카바",
+      "gain_pct": -1.59,
+      "pnl_krw": -27485,
+      "hold_min": 9.0,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-20 00:12:27",
+      "market": "KRW-PIEVERSE",
+      "name": "파이버스",
+      "gain_pct": -1.45,
+      "pnl_krw": -24796,
+      "hold_min": 6.1,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-20 09:09:45",
+      "market": "KRW-MPLX",
+      "name": "메타플렉스",
+      "gain_pct": 0.82,
+      "pnl_krw": 11275,
+      "hold_min": 6.5,
+      "exit_kind": "TRAILING"
+     },
+     {
+      "exit_time": "2026-11-20 09:19:36",
+      "market": "KRW-META2",
+      "name": "메타다오",
+      "gain_pct": -1.52,
+      "pnl_krw": -25585,
+      "hold_min": 0.3,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-20 09:41:03",
+      "market": "KRW-MEGA",
+      "name": "메가이더",
+      "gain_pct": 0.5,
+      "pnl_krw": 6177,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-20 09:50:27",
+      "market": "KRW-META2",
+      "name": "메타다오",
+      "gain_pct": 1.55,
+      "pnl_krw": 22725,
+      "hold_min": 0.7,
+      "exit_kind": "TARGET"
+     },
+     {
+      "exit_time": "2026-11-20 10:32:53",
+      "market": "KRW-PIEVERSE",
+      "name": "파이버스",
+      "gain_pct": -0.83,
+      "pnl_krw": -14715,
+      "hold_min": 12.0,
+      "exit_kind": "TIME"
+     }
+    ]
+   },
+   "open_position_at_archive": null
+  },
+  {
+   "key": "tape_sweep",
+   "label": "체결 스파이크",
+   "name": "대형 매수 체결 스파이크",
+   "style": "체결불균형 · 초단타",
+   "decision": "rebuilt",
+   "diagnosis": "최근 20청산 5승 15패 · 건당 -0.57%, PF 0.28. 손절 10건 -211,435원(최다). 설계 손절 -1.0%가 실현 -1.24%로 밀렸고, 8분 안에 목표 +1.8%에 닿기 어려웠다.",
+   "initial_capital": 2000000,
+   "final_equity": 1485210,
+   "ret_pct": -25.74,
+   "trades": 77,
+   "wins": 24,
+   "losses": 53,
+   "win_rate_pct": 31.2,
+   "realized_pnl": -514047,
+   "max_drawdown_pct": 27.08,
+   "exit_kinds": {
+    "TIME": 5,
+    "TRAILING": 4,
+    "STOP_LOSS": 10,
+    "TARGET": 1
+   },
+   "recent_window": {
+    "n": 20,
+    "time_exit_pct": 25.0,
+    "avg_gain_pct": -0.467,
+    "sells": [
+     {
+      "exit_time": "2026-11-19 08:30:20",
+      "market": "KRW-NEAR",
+      "name": "니어프로토콜",
+      "gain_pct": -0.4,
+      "pnl_krw": -8366,
+      "hold_min": 8.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-19 08:31:39",
+      "market": "KRW-PIEVERSE",
+      "name": "파이버스",
+      "gain_pct": 0.85,
+      "pnl_krw": 12344,
+      "hold_min": 0.9,
+      "exit_kind": "TRAILING"
+     },
+     {
+      "exit_time": "2026-11-19 08:44:38",
+      "market": "KRW-MEGA",
+      "name": "메가이더",
+      "gain_pct": -0.13,
+      "pnl_krw": -3862,
+      "hold_min": 8.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-19 08:52:41",
+      "market": "KRW-PROS",
+      "name": "파로스",
+      "gain_pct": -1.06,
+      "pnl_krw": -19389,
+      "hold_min": 2.0,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-19 08:58:15",
+      "market": "KRW-QUID",
+      "name": "스퀴드",
+      "gain_pct": -1.17,
+      "pnl_krw": -20937,
+      "hold_min": 1.7,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-20 00:04:10",
+      "market": "KRW-PIEVERSE",
+      "name": "파이버스",
+      "gain_pct": 0.78,
+      "pnl_krw": 11030,
+      "hold_min": 1.1,
+      "exit_kind": "TRAILING"
+     },
+     {
+      "exit_time": "2026-11-20 02:40:55",
+      "market": "KRW-BTC",
+      "name": "비트코인",
+      "gain_pct": -0.28,
+      "pnl_krw": -6160,
+      "hold_min": 8.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-20 03:30:19",
+      "market": "KRW-MMT",
+      "name": "모멘텀",
+      "gain_pct": -1.22,
+      "pnl_krw": -21481,
+      "hold_min": 3.3,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-20 07:26:08",
+      "market": "KRW-MMT",
+      "name": "모멘텀",
+      "gain_pct": -1.3,
+      "pnl_krw": -22468,
+      "hold_min": 1.0,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-20 09:05:28",
+      "market": "KRW-POD",
+      "name": "돌핀",
+      "gain_pct": -1.58,
+      "pnl_krw": -26647,
+      "hold_min": 3.0,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-20 09:10:06",
+      "market": "KRW-CP",
+      "name": "클러스터프로토콜",
+      "gain_pct": -1.13,
+      "pnl_krw": -19248,
+      "hold_min": 1.6,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-20 09:14:21",
+      "market": "KRW-META2",
+      "name": "메타다오",
+      "gain_pct": -1.24,
+      "pnl_krw": -20579,
+      "hold_min": 0.3,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-20 09:27:29",
+      "market": "KRW-TRUST",
+      "name": "인튜이션",
+      "gain_pct": -1.31,
+      "pnl_krw": -21473,
+      "hold_min": 5.0,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-20 09:31:07",
+      "market": "KRW-PUFFER",
+      "name": "퍼퍼",
+      "gain_pct": 0.78,
+      "pnl_krw": 10158,
+      "hold_min": 0.6,
+      "exit_kind": "TRAILING"
+     },
+     {
+      "exit_time": "2026-11-20 09:32:52",
+      "market": "KRW-META2",
+      "name": "메타다오",
+      "gain_pct": 0.86,
+      "pnl_krw": 11497,
+      "hold_min": 1.7,
+      "exit_kind": "TRAILING"
+     },
+     {
+      "exit_time": "2026-11-20 09:41:42",
+      "market": "KRW-PIEVERSE",
+      "name": "파이버스",
+      "gain_pct": -0.6,
+      "pnl_krw": -10671,
+      "hold_min": 8.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-11-20 09:48:08",
+      "market": "KRW-PUFFER",
+      "name": "퍼퍼",
+      "gain_pct": -1.29,
+      "pnl_krw": -21030,
+      "hold_min": 0.8,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-20 09:53:13",
+      "market": "KRW-META2",
+      "name": "메타다오",
+      "gain_pct": -1.12,
+      "pnl_krw": -18183,
+      "hold_min": 0.6,
+      "exit_kind": "STOP_LOSS"
+     },
+     {
+      "exit_time": "2026-11-20 10:05:45",
+      "market": "KRW-CFG",
+      "name": "센트리퓨즈",
+      "gain_pct": -0.5,
+      "pnl_krw": -8842,
+      "hold_min": 8.0,
+      "exit_kind": "TIME"
+     },
+     {
+      "exit_time": "2026-12-01 09:55:50",
+      "market": "KRW-B3",
+      "name": "비쓰리",
+      "gain_pct": 1.72,
+      "pnl_krw": 23625,
+      "hold_min": 1.0,
+      "exit_kind": "TARGET"
+     }
+    ]
+   },
+   "open_position_at_archive": {
+    "market": "KRW-ATOM",
+    "name": "코스모스",
+    "entry_time": "2026-12-01 09:55:53",
+    "entry_price": 2039.5,
+    "price_at_archive": 2039.5,
+    "unrealized_pct": 0.0
+   }
+  }
+ ]
+}

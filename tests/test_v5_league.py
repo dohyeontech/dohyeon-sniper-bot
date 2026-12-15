@@ -1030,6 +1030,14 @@ try:
           str(arc53_body.get("version")))
     arc4_body = json.loads(bytes(MAIN._archive_response("", "v4_archive").body))
     check("v4.0 아카이브도 같은 경로로 응답", "retired_totals" in arc4_body)
+    arc52_body = json.loads(bytes(MAIN._archive_response("v5_2_archive.json",
+                                                         "v5_2_archive").body))
+    check("v5.2 아카이브는 저장소 파일로 계속 제공 (10계좌 성적표)",
+          arc52_body.get("version") == "5.2" and len(arc52_body.get("strategies") or []) == 10,
+          str(arc52_body.get("version")))
+    check("v5.2 아카이브 퇴출 기록도 보존 (alt_rs -21.33%)",
+          (arc52_body.get("retired_totals") or {}).get("ret_pct") == -21.33,
+          str((arc52_body.get("retired_totals") or {}).get("ret_pct")))
     v1_body = json.loads(bytes(MAIN._archive_response("v1_archive.json", "v1_archive").body))
     check("정적 파일 아카이브(v1)는 파일을 읽는다", isinstance(v1_body, dict) and v1_body)
 except ImportError as e:      # fastapi 미설치 환경에서는 이 절만 건너뛴다

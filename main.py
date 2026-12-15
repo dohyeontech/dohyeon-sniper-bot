@@ -208,7 +208,8 @@ def _merged_status():
     data["retired_summary"] = retired_all
 
     # v5.3: v5.2 리그 아카이브 요약 (alt_rs 퇴출 — 잔고는 confirmed_surge가 승계)
-    arc52 = state.get("v5_2_archive") or {}
+    # v5.4 승계 시 state에서 빠졌어도 저장소의 정적 파일로 계속 제공한다 (기록 무손실)
+    arc52 = state.get("v5_2_archive") or _static_archive("v5_2_archive")
     ret52 = arc52.get("retired_totals") or {}
     data["v5_2_archive"] = {
         "archived_at": arc52.get("archived_at"),
@@ -267,6 +268,18 @@ def api_status():
     return JSONResponse(content=_merged_status())
 
 
+def _static_archive(key):
+    """저장소에 함께 두는 정적 아카이브({key}.json)를 읽는다 — 없으면 빈 dict."""
+    path = os.path.join(current_dir, f"{key}.json")
+    if os.path.isfile(path):
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception as e:
+            print(f"[Archive] static read failed ({key}): {e}")
+    return {}
+
+
 def _archive_response(filename, key):
     """정적 아카이브 파일이 있으면 그 파일을, 없으면 state의 아카이브 블록을 내려준다.
 
@@ -295,8 +308,12 @@ def api_v2_archive():
 
 @app.get("/api/v5-2-archive")
 def api_v52_archive():
-    """v5.2 리그 아카이브 — 퇴출 alt_rs의 최종 성적표와 10계좌 진단 (v5.3 승계 시 생성)."""
-    return _archive_response("", "v5_2_archive")
+    """v5.2 리그 아카이브 — 퇴출 alt_rs의 최종 성적표와 10계좌 진단 (v5.3 승계 시 생성).
+
+    v5.4 승계에서 state 블록이 넘어오지 않은 배포본을 위해 저장소의 v5_2_archive.json을
+    먼저 읽는다(같은 내용을 파일로도 보존). 파일이 없으면 state 블록을 쓴다.
+    """
+    return _archive_response("v5_2_archive.json", "v5_2_archive")
 
 
 @app.get("/api/v5-3-archive")

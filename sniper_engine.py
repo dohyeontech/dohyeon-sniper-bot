@@ -1082,6 +1082,7 @@ def migrate_from_v5(old):
     state["v5_fix"] = old.get("v5_fix")
     state["v5_2_fix"] = old.get("v5_2_fix")
     state["v5_3_fix"] = old.get("v5_3_fix")
+    state["v5_2_archive"] = old.get("v5_2_archive")      # 이전 세대 아카이브도 그대로 보존
     state["initialized_at"] = old.get("initialized_at") or state["initialized_at"]
     if old.get("peak_equity") is not None:
         state["peak_equity"] = old["peak_equity"]
