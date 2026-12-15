@@ -268,12 +268,19 @@ def api_status():
 
 
 def _archive_response(filename, key):
+    """정적 아카이브 파일이 있으면 그 파일을, 없으면 state의 아카이브 블록을 내려준다.
+
+    v5.3까지 이 함수에 filename="" 로 호출하는 경로(v5_2_archive)가 있었는데,
+    빈 경로는 `os.path.join(current_dir, "")` = 디렉터리라 open() 이 실패해 500이 났다.
+    문자열이 비어 있으면 파일을 건너뛰고 state 블록을 쓴다.
+    """
     state = load_state()
-    path = os.path.join(current_dir, filename)
-    if os.path.exists(path):
-        with open(path, "r", encoding="utf-8") as f:
-            return JSONResponse(content=json.load(f))
-    return JSONResponse(content=state.get(key, {}))
+    if filename:
+        path = os.path.join(current_dir, filename)
+        if os.path.isfile(path):
+            with open(path, "r", encoding="utf-8") as f:
+                return JSONResponse(content=json.load(f))
+    return JSONResponse(content=state.get(key) or {})
 
 
 @app.get("/api/v1-archive")

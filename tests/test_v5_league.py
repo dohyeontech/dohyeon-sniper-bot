@@ -1019,6 +1019,22 @@ print(f"    리플레이: v5.3 {base_pct:+.2f}% ({base_n['taken']}건, {base_pnl
       f"v5.4 {v54_pct:+.2f}% ({v54_n['taken']}건, {v54_pnl:+,.0f}원) {v54_n}")
 
 
+# ------------------------------------------------------------- [15c] 아카이브 API
+print("[15c] 아카이브 엔드포인트 (빈 파일명 → 디렉터리 open 500 회귀)")
+try:
+    import main as MAIN
+    arc53_resp = MAIN._archive_response("", "v5_3_archive")
+    arc53_body = json.loads(bytes(arc53_resp.body))
+    check("v5.3 아카이브 응답이 state 블록을 돌려준다",
+          arc53_body.get("version") == "5.3" and len(arc53_body.get("strategies") or []) == 10,
+          str(arc53_body.get("version")))
+    arc4_body = json.loads(bytes(MAIN._archive_response("", "v4_archive").body))
+    check("v4.0 아카이브도 같은 경로로 응답", "retired_totals" in arc4_body)
+    v1_body = json.loads(bytes(MAIN._archive_response("v1_archive.json", "v1_archive").body))
+    check("정적 파일 아카이브(v1)는 파일을 읽는다", isinstance(v1_body, dict) and v1_body)
+except ImportError as e:      # fastapi 미설치 환경에서는 이 절만 건너뛴다
+    print(f"  SKIP  아카이브 API (main import 불가: {e})")
+
 # ------------------------------------------------------------- [16] Gist 압축
 print("[16] Gist 업로드 gzip 압축 (Render 대역폭 절감)")
 
