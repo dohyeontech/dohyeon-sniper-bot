@@ -1,8 +1,31 @@
 """
-스나이퍼 봇 v5.2 — 「단타 전략 실시간 비교 리그 (정체 청산 철폐 + 목표 현실화·노이즈 차단)」.
+스나이퍼 봇 v5.4 — 「단타 전략 실시간 비교 리그 (하위 6계좌 퇴출 + 비용·추격 상한 조임 + 40% 고정 비중)」.
 
 업비트 실시간 WebSocket 체결 스트림 **1개** 위에서, 잔고·포지션·전적·쿨다운·매매내역이
-완전히 분리된 **10개의 독립 가상 계좌(각 시드 2,000,000원)** 를 동시에 운용한다.
+완전히 분리된 **4개의 독립 가상 계좌(각 시드 2,000,000원)** 를 동시에 운용한다.
+
+v5.4 손질 (2026-12-15, 라이브 v5.3 2,097전 -45.52% 진단 · 계좌별 최근 20청산 = 200건,
+12-09 17:47 ~ 12-15 04:20)
+  · **청산 사유 분해**: TIME 124건(62%) -414,416원 · STOP_LOSS 40건 -588,949원(손실의 79%)
+    · TARGET 14건 +168,387원 · TRAILING 22건 +93,628원. 12-14 04:20~12-15 지난밤 42건
+    -150,228원 가운데 33건(78.6%)이 12분 시간초과였다 — 밤사이 손실의 정체는 '기다림'.
+  · **시간초과의 실현 손익은 평균 가격손익 -0.15% / 비용 후 -0.29%**. 진입 후 10~12분 동안
+    추세가 없고 비용만 남는다는 뜻이다. 진입 신호에 왕복 비용(0.10%)을 넘는 우위가 없다는
+    v5.3의 결론이 200건에서 그대로 재확인됐다(전 계좌 승률 29%, 건당 -0.339%).
+  · **비용 구간**: 왕복 0.14% 미만 -0.184%/건 vs 0.22~0.26% -0.390%/건(2.1배). 싼 쪽이 확실히 낫다
+    (0.14~0.18% 구간 13건이 -0.797%로 예외였지만 표본이 작다).
+    **추격 수준도 단조**: 3분 변동 0.5% 미만 -0.199% vs 1.0~2.0% -0.513%.
+    **과열 매수우위도 손해**: BID 85%↑(146건) -0.341% vs 80% 미만(40건) -0.171%.
+  · **계좌별 건당 손익**: confirmed_surge -0.083% · 30m -0.079% · box_breakout -0.117%
+    · 10m -0.126% · 3m -0.130% · bb_squeeze -0.164% · tape_sweep -0.283%
+    · pullback_reentry -0.412% · panic_bounce -0.450% · vwap_breakout -0.549%.
+  → v5.4는 ① 하위 6계좌를 퇴출하고(잔고·전적은 v5.3 아카이브에 그대로 보존)
+    ② 생존 4계좌의 비용 상한(0.15~0.20%)·목표(0.6~1.1%)·트레일 발동(0.4~0.65%)
+    ·보유(8~10분)·1일 3회·일손실 1.0%로 조이며
+    ③ 계좌 전액 단일 베팅을 **40% 고정 비중**으로 바꾼다 — 기대값이 음수인 구간에서 복리
+    전액 베팅은 파산 속도만 최대로 만든다.
+    ④ **신규 전략은 넣지 않는다** — 200건 로그에서 비용을 넘는 양(+) 기대값 코호트가
+    하나도 없었다. 검증되지 않은 신호를 하나 더 넣는 것은 개선이 아니라 도박이다.
 같은 시장 스냅샷을 모든 전략이 공유하므로 "같은 순간에 어떤 규칙이 돈을 버는가"를
 조건이 동일한 상태에서 비교할 수 있다.
 
@@ -136,7 +159,7 @@ from market_filter import (  # noqa: E402
     is_excluded_market, STABLE_BASES, EXCLUDED_MARKETS, NOTE as MARKET_FILTER_NOTE,
 )
 
-VERSION = "5.3"
+VERSION = "5.4"
 FEE_RATE = 0.0005           # 업비트 수수료 0.05%
 TICK_INTERVAL_SEC = 1.5     # 엔진 판단 주기
 DEFAULT_SEED = 2_000_000    # 전략별 모의 시드
@@ -144,15 +167,19 @@ KST = timezone(timedelta(hours=9))
 SPREAD_TICKS = 0.5          # 편도 0.5틱 = 왕복 호가 1틱 (매수 +0.5틱, 매도 -0.5틱)
 
 LEGACY_KEYS = ("3m", "10m", "30m")
-KEPT_KEYS = ("3m", "10m")                       # 밴드·개념 유지 (v5.3은 추격 상한·거래 상한·비용만 조임)
+KEPT_KEYS = ("3m", "10m")                       # (v5.0~v5.3 이력 — v5.4에서 퇴출)
 REBUILT_KEYS = ("30m", "panic_bounce", "pullback_reentry", "vwap_breakout", "bb_squeeze",
-                "tape_sweep")                    # 잔고 승계 + 규칙 손질
+                "tape_sweep")                    # v5.0 재설계 이력 (아카이브 진단용)
 NEW_KEYS = ("box_breakout", "confirmed_surge")
 RETIRED_KEYS = ("rsi_oversold", "major_momentum", "streak_ignition")      # v4.0 퇴출
 RETIRED_V53 = ("alt_rs",)                                                # v5.3 퇴출
 NEW_V53 = ("confirmed_surge",)                  # v5.3 신규 (퇴출 계좌의 잔고·전적을 승계)
-STRATEGY_KEYS = ("3m", "10m", "30m", "panic_bounce", "pullback_reentry", "vwap_breakout",
-                 "bb_squeeze", "box_breakout", "confirmed_surge", "tape_sweep")
+# v5.4 퇴출 6계좌 — 누적 손실·최근 200청산 기대값이 함께 나쁜 순서
+RETIRED_V54 = ("panic_bounce", "10m", "3m", "vwap_breakout", "pullback_reentry", "tape_sweep")
+STRATEGY_KEYS = ("30m", "bb_squeeze", "box_breakout", "confirmed_surge")
+# 1회 진입에 계좌의 이 비율만 건다 (나머지는 현금 대기). 기대값이 음수인 구간에서
+# 전액 베팅은 손실을 기하급수로 키운다 — 200청산 건당 -0.339% × 복리 = 계좌 소멸.
+MAX_POSITION_PCT = 40.0
 
 # v4.0에서 퇴출한 전략의 진단 (아카이브에 함께 보존)
 RETIRED_DIAGNOSIS = {
@@ -172,6 +199,55 @@ RETIRED_DIAGNOSIS = {
         "BTC·XRP 같은 대형주에서 10분간 ±0.1% 횡보를 사들이며 왕복 수수료만 누적했다"
         "(대형주 12/20건, 평균 +0.08%). 목표 +1.8%/-1.2%에 10분 상한이라 대형주에서는 도달 불가. "
         "→ 신호가 아니라 거래 빈도 자체가 비용이 된 사례."),
+}
+
+# v5.4에서 퇴출한 6전략의 진단 (v5_3_archive에 보존) — 12-09 17:47~12-15 04:20 라이브 200청산
+RETIRED_V54_DIAGNOSIS = {
+    "panic_bounce": (
+        "누적 -71.44%(-1,428,705원, 288전)로 리그 최악. 최근 20청산 7승 13패 · 건당 -0.450%, "
+        "손절 12건 -121,355원(그 구간 손실의 179%). 1회 평균 보유 1.9분 — 급락 직후 반등을 "
+        "사는 순간 매도 물량이 다시 나오고, 손절 -1.05%가 실현 -1.55%로 밀렸다. "
+        "v5.3에서 -4.0% 투매·BID 72%·비용 상한까지 조였는데도 200청산 기대값이 가장 나빴다."),
+    "10m": (
+        "누적 -62.73%(-1,254,699원, 379전)로 리그 최다 거래. 최근 20청산 4승 16패 · 건당 "
+        "-0.126%, 시간초과 15건. 1,000만↑ 문턱은 3m와 같은 급등 추격이어서 신호의 우위가 "
+        "같고, 거래량이 가장 많아 수수료를 가장 많이 냈다(누적 손실의 1/4)."),
+    "3m": (
+        "누적 -57.39%(-1,147,826원, 271전). 최근 20청산 5승 15패 · 건당 -0.130%, 시간초과 "
+        "14건 -44,353원. 300만↑/15초는 사실상 3~4배 급등 아무나 통과하는 문턱으로, "
+        "v5.2~v5.3에서 800만↑·BID 78%·추격 상한 +1.5%까지 조여도 기대값이 본전 아래였다."),
+    "vwap_breakout": (
+        "누적 -45.77%(-915,313원, 194전) · 최근 20청산 4승 16패 **건당 -0.549%(생존 계좌 제외 "
+        "최악)**. 손절 5건 -86,228원에 더해 **시간초과 13건이 -90,538원**(평균 -0.49%) — "
+        "VWAP 돌파 후 12분을 기다려도 방향이 안 나왔다. 이번 구간에서 시간초과가 가장 "
+        "비쌌던 계좌다."),
+    "pullback_reentry": (
+        "누적 -47.62%(-952,472원, 196전) · 최근 20청산 8승 12패 건당 -0.412%. **손절 8건 "
+        "-150,808원**(설계 -1.4% 안에서 실현 -1.59%). 승률 40%로 선방하지만 손익비가 "
+        "0.6이라 기대값이 음수다."),
+    "tape_sweep": (
+        "누적 -34.89%(-697,885원, 152전) · 최근 20청산 6승 14패 건당 -0.283%, 손절 6건 "
+        "-90,526원. 보유 4.4분으로 짧아 시간초과 손실은 작았지만, 10초 단일 매수 체결 "
+        "스윕 직후 진입은 그 매수 물량이 끝나는 지점과 사실상 같다(체결 후 15초 +0.20% "
+        "요구가 이미 그 자리를 확인해 준 셈)."),
+}
+
+# v5.4 판단 근거 — 생존 4계좌의 실측 (v5_3_archive에 함께 보존)
+V54_KEEP_DIAGNOSIS = {
+    "30m": ("최근 20청산 5승 15패 건당 -0.079%로 리그 2위. 대상이 실제로 BTC·ETH·SOL 대형주라 "
+            "왕복 비용이 0.10~0.15%로 가장 쌌고(리그 최저), 12분 시간초과 17건이 ±0.4% "
+            "안에서 끝나 손실도 가장 작았다. 추세는 없지만 비용도 없어 '가장 덜 지는' 계좌 — "
+            "상한을 0.15%로 조이면 이 구조만 남는다."),
+    "bb_squeeze": ("최근 20청산 7승 13패 건당 -0.164%. 트레일링 4건 +22,628원(+0.54%)으로 "
+                   "이익 회수는 되지만, 진입이 저가 알트(RITUAL·BABY·AXIS)에 몰려 왕복 비용이 "
+                   "0.21~0.25%까지 붙었다. 비용 상한 0.20%로 저가 알트를 걸러낸다."),
+    "box_breakout": ("최근 20청산 5승 15패 건당 -0.117% · 목표 도달 3건 +51,508원(+1.35%). "
+                     "박스 수축 후 거래량 동반 돌파만 목표에 닿았고, 나머지 14건은 12분 "
+                     "시간초과(-0.30%). 상한 8분·목표 1.0%로 시간초과 꼬리를 자른다."),
+    "confirmed_surge": ("최근 20청산 7승 13패 건당 -0.083%(리그 1위). 15초 1,500만↑·5배·BID "
+                        "85%↑ 문턱이 실제로는 BTC·ETH·SOL 급등만 통과시켜 비용이 0.10~0.13%였고, "
+                        "시간초과 16건도 ±0.4% 안이었다. 리그에서 유일하게 '비용 구조가 맑은' "
+                        "계좌라 유지하되, 목표 1.0%·보유 8분으로 기대값을 앞당긴다."),
 }
 
 # v5.3에서 퇴출한 전략의 진단 (v5_2_archive에 보존)
@@ -287,7 +363,7 @@ STRATEGIES = {
     "3m": {
         "key": "3m", "label": "300만↑", "name": "300만↑ 급등 추격",
         "style": "공격형 · 초민감 스캘핑", "kind": "surge", "legacy": True, "btc_filter": True,
-        "role": "kept",
+        "role": "retired",
         "entry": "15초 거래대금 800만↑ · 직전 3분 평균 대비 4.0배 · 매수(BID) 78%↑ · 3분변동 +0.3~+1.5% · 왕복비용 0.25%↓",
         "exit": "목표 +1.5% · 트레일링 +0.9%→고점 -0.30% · 손절 -1.3% · 최대 12분 · 쿨다운 5분 · 1일 8회 · 일손실 -2%",
         "params": {"min_short_krw": 8_000_000, "min_surge_ratio": 4.0, "min_bid_ratio": 0.78,
@@ -300,7 +376,7 @@ STRATEGIES = {
     "10m": {
         "key": "10m", "label": "1,000만↑", "name": "1,000만↑ 급등 추격",
         "style": "균형형 · 중형 슈팅", "kind": "surge", "legacy": True, "btc_filter": True,
-        "role": "kept",
+        "role": "retired",
         "entry": "15초 거래대금 1,000만↑ · 직전 3분 평균 대비 4.0배 · 매수(BID) 70%↑ · 3분변동 +0.3~+1.5% · 왕복비용 0.25%↓",
         "exit": "목표 +1.6% · 트레일링 +0.95%→고점 -0.32% · 손절 -1.35% · 최대 12분 · 쿨다운 5분 · 1일 10회 · 일손실 -2%",
         "params": {"min_short_krw": 10_000_000, "min_surge_ratio": 4.0, "min_bid_ratio": 0.70,
@@ -314,23 +390,25 @@ STRATEGIES = {
     "30m": {
         "key": "30m", "label": "3,000만↑", "name": "대형주 10분 레인지 역추세",
         "style": "역추세 · 대형주 레인지", "kind": "range_rev", "legacy": True, "btc_filter": True,
-        "role": "rebuilt",
+        "role": "kept",
         "entry": ("24h 거래대금 TOP10 대형주 · 3분 흐름 ≥ 0(하락 중 눌림 금지) · 10분 고점 대비 "
-                  "-0.35~-1.2% 눌림에서 15초 BID 62%↑ + 15초 반등 0.05%↑"),
-        "exit": ("목표 +0.75% · 트레일링 +0.50%→고점 -0.20% · 손절 -0.50% · 최대 12분 · "
-                 "쿨다운 5분 · 동일종목 10분 · 1일 8회 · 일손실 -2%"),
+                  "-0.35~-1.2% 눌림에서 15초 BID 62%↑ + 15초 반등 0.05%↑ · 왕복비용 0.15%↓"),
+        "exit": ("목표 +0.60% · 트레일링 +0.40%→고점 -0.18% · 손절 -0.45% · 최대 10분 · "
+                 "쿨다운 5분 · 동일종목 10분 · 1일 3회 · 일손실 -1% · 비중 40%"),
         "params": {"top_n": 10, "dd_min_pct": -1.2, "dd_max_pct": -0.35, "min_bid_ratio": 0.62,
                    "min_rebound_pct": 0.05, "min_coverage_10m_sec": 540,
-                   "trend_guard_chg_3m_pct": 0.0,
-                   "target_pct": 0.75, "trail_activation_pct": 0.50, "trail_drop_pct": 0.20,
-                   "stop_pct": -0.50, "max_hold_min": 12, "cooldown_min": 5,
+                   "trend_guard_chg_3m_pct": 0.0, "max_chg_3m_pct": 0.8,
+                   "target_pct": 0.60, "trail_activation_pct": 0.40, "trail_drop_pct": 0.18,
+                   "stop_pct": -0.45, "max_hold_min": 10, "cooldown_min": 5,
                    "symbol_cooldown_min": 10, "symbol_cooldown_scope": "all",
-                   "cost_mult": 5, "max_trades_per_day": 8, "max_daily_loss_pct": 2.0},
+                   "cost_mult": 4, "max_cost_pct": 0.15,
+                   "max_trades_per_day": 3, "max_daily_loss_pct": 1.0,
+                   "max_position_pct": MAX_POSITION_PCT},
     },
     "panic_bounce": {
         "key": "panic_bounce", "label": "투매 반등", "name": "투매 과매도 반등",
         "style": "역추세 · 급락 되돌림", "kind": "panic_bounce", "legacy": False, "btc_filter": False,
-        "role": "rebuilt",
+        "role": "retired",
         "entry": ("3분 -4.0% 이상 투매(BTC 약세장 -5.0%) · 최근 15초 매수(BID) 72%↑(약세장 75%↑) & "
                   "직전 15초 대비 가격 반등 · 왕복비용 0.25%↓"),
         "exit": ("목표 +1.6% · 트레일링 +1.0%→고점 -0.30% · 손절 -1.05% · 최대 10분 · 쿨다운 5분 · "
@@ -346,7 +424,7 @@ STRATEGIES = {
     "pullback_reentry": {
         "key": "pullback_reentry", "label": "눌림 재진입", "name": "눌림목 재진입",
         "style": "추세추종 · 눌림 매수", "kind": "pullback", "legacy": False, "btc_filter": True,
-        "role": "rebuilt",
+        "role": "retired",
         "entry": ("3분 +0.5~+2.0% 상승 후 10분 고점 대비 -0.8~-2.0% 눌림 · 10분 레인지 1.0%↑ · "
                   "15초 BID 62%↑ + 상승 전환 · 왕복비용 0.25%↓"),
         "exit": ("목표 +1.7% · 트레일링 +1.0%→고점 -0.35% · 손절 -1.4% · 최대 12분 · "
@@ -363,7 +441,7 @@ STRATEGIES = {
     "vwap_breakout": {
         "key": "vwap_breakout", "label": "VWAP 돌파", "name": "실시간 VWAP 돌파",
         "style": "추세추종 · 평균가 돌파", "kind": "vwap", "legacy": False, "btc_filter": True,
-        "role": "rebuilt",
+        "role": "retired",
         "entry": ("3분 VWAP 하단에서 15초 거래대금 3.0배↑ + BID 62%↑ 동반, VWAP +0.35%↑ 돌파 · "
                   "10분 레인지 1.0%↑ · 3분 변동 +2.0% 이하 · 왕복비용 0.25%↓"),
         "exit": ("목표 +1.5% · 트레일링 +0.9%→고점 -0.30% · 손절 -1.25% · 최대 12분 · "
@@ -379,60 +457,63 @@ STRATEGIES = {
     "bb_squeeze": {
         "key": "bb_squeeze", "label": "BB 스퀴즈", "name": "1분봉 볼린저 스퀴즈 돌파",
         "style": "변동성 확장 · 밴드 돌파", "kind": "bb", "legacy": False, "btc_filter": True,
-        "role": "rebuilt",
+        "role": "kept",
         "entry": ("1분봉 볼린저(20,2) 수축(40봉 밴드폭 하위 20%) + 종가 > 중심선 + "
-                  "상단 밴드 거래량 2.0배↑ 돌파 · 10분 레인지 0.9%↑ · 3분 변동 +2.0% 이하 · 왕복비용 0.25%↓"),
-        "exit": ("목표 +1.6% · 트레일링 +0.95%→고점 -0.32% · 손절 -1.3% · 최대 12분 · "
-                 "쿨다운 5분 · 동일종목 20분 · 1일 6회 · 일손실 -2%"),
+                  "상단 밴드 거래량 2.0배↑ 돌파 · 10분 레인지 0.9%↑ · 3분 변동 +0.8% 이하 · 왕복비용 0.20%↓"),
+        "exit": ("목표 +1.10% · 트레일링 +0.65%→고점 -0.25% · 손절 -0.90% · 최대 8분 · "
+                 "쿨다운 5분 · 동일종목 20분 · 1일 3회 · 일손실 -1% · 비중 40%"),
         "params": {"bb_period": 20, "bb_k": 2.0, "squeeze_rank": 0.20, "min_vol_ratio": 2.0,
                    "max_candle_age_sec": 120, "require_above_mid": True,
-                   "min_range_10m_pct": 0.9, "max_chg_3m_pct": 2.0, "target_pct": 1.6,
-                   "trail_activation_pct": 0.95, "trail_drop_pct": 0.32, "stop_pct": -1.3,
-                   "max_hold_min": 12, "cooldown_min": 5,
+                   "min_range_10m_pct": 0.9, "max_chg_3m_pct": 0.8, "target_pct": 1.10,
+                   "trail_activation_pct": 0.65, "trail_drop_pct": 0.25, "stop_pct": -0.90,
+                   "max_hold_min": 8, "cooldown_min": 5,
                    "symbol_cooldown_min": 20, "symbol_cooldown_scope": "all",
-                   "cost_mult": 5, "max_cost_pct": 0.25,
-                   "max_trades_per_day": 6, "max_daily_loss_pct": 2.0},
+                   "cost_mult": 5, "max_cost_pct": 0.20,
+                   "max_trades_per_day": 3, "max_daily_loss_pct": 1.0,
+                   "max_position_pct": MAX_POSITION_PCT},
     },
     # ---- v5.0 신규 (기개편) ----
     "box_breakout": {
         "key": "box_breakout", "label": "박스 돌파", "name": "10분 박스권 돌파",
         "style": "추세추종 · 수축 후 확장", "kind": "box", "legacy": False, "btc_filter": True,
-        "role": "new",
-        "entry": ("10분 박스 폭 1.1% 이하로 수축한 뒤 직전 15초 제외 박스 고점 +0.15% 돌파 · "
-                  "15초 거래대금 3.0배↑ · BID 65%↑ · 3분 변동 +2.0% 이하 · 왕복비용 0.25%↓"),
-        "exit": ("목표 +1.4% · 트레일링 +0.9%→고점 -0.30% · 손절 -1.2% · 최대 12분 · "
-                 "쿨다운 5분 · 동일종목 20분 · 1일 6회 · 일손실 -2%"),
-        "params": {"box_max_range_pct": 1.1, "breakout_pct": 0.15, "min_surge_ratio": 3.0,
+        "role": "kept",
+        "entry": ("10분 박스 폭 0.9% 이하로 수축한 뒤 직전 15초 제외 박스 고점 +0.15% 돌파 · "
+                  "15초 거래대금 3.0배↑ · BID 65%↑ · 3분 변동 +0.8% 이하 · 왕복비용 0.20%↓"),
+        "exit": ("목표 +1.0% · 트레일링 +0.60%→고점 -0.22% · 손절 -0.90% · 최대 8분 · "
+                 "쿨다운 5분 · 동일종목 20분 · 1일 3회 · 일손실 -1% · 비중 40%"),
+        "params": {"box_max_range_pct": 0.9, "breakout_pct": 0.15, "min_surge_ratio": 3.0,
                    "min_bid_ratio": 0.65, "min_short_krw": 5_000_000,
                    "min_coverage_10m_sec": 540, "min_range_10m_pct": 0.3,
-                   "max_chg_15s_pct": 1.2, "max_chg_3m_pct": 2.0, "target_pct": 1.4,
-                   "trail_activation_pct": 0.9, "trail_drop_pct": 0.30, "stop_pct": -1.2,
-                   "max_hold_min": 12, "cooldown_min": 5,
+                   "max_chg_15s_pct": 0.9, "max_chg_3m_pct": 0.8, "target_pct": 1.0,
+                   "trail_activation_pct": 0.60, "trail_drop_pct": 0.22, "stop_pct": -0.90,
+                   "max_hold_min": 8, "cooldown_min": 5,
                    "symbol_cooldown_min": 20, "symbol_cooldown_scope": "all",
-                   "cost_mult": 5, "max_cost_pct": 0.25,
-                   "max_trades_per_day": 6, "max_daily_loss_pct": 2.0},
+                   "cost_mult": 5, "max_cost_pct": 0.20,
+                   "max_trades_per_day": 3, "max_daily_loss_pct": 1.0,
+                   "max_position_pct": MAX_POSITION_PCT},
     },
     # ---- v5.3 신규 (alt_rs 계좌 승계) ----
     "confirmed_surge": {
         "key": "confirmed_surge", "label": "확인 급등", "name": "확인형 급등 추격",
         "style": "공격형 · 강한 확인 스캘핑", "kind": "surge", "legacy": False, "btc_filter": True,
-        "role": "new",
+        "role": "kept",
         "entry": ("15초 거래대금 1,500만↑ · 직전 3분 평균 대비 5.0배↑ · 매수(BID) 85%↑ · "
-                  "3분변동 +0.3~+1.5% · 왕복비용 0.25%↓"),
-        "exit": ("목표 +1.5% · 트레일링 +0.8%→고점 -0.25% · 손절 -1.0% · 최대 10분 · "
-                 "쿨다운 5분 · 동일종목 20분 · 1일 6회 · 일손실 -2%"),
+                  "3분변동 +0.3~+0.8% · 왕복비용 0.15%↓"),
+        "exit": ("목표 +1.0% · 트레일링 +0.60%→고점 -0.20% · 손절 -0.80% · 최대 8분 · "
+                 "쿨다운 5분 · 동일종목 20분 · 1일 3회 · 일손실 -1% · 비중 40%"),
         "params": {"min_short_krw": 15_000_000, "min_surge_ratio": 5.0, "min_bid_ratio": 0.85,
-                   "min_chg_pct": 0.3, "max_chg_pct": 1.5, "target_pct": 1.5,
-                   "trail_activation_pct": 0.8, "trail_drop_pct": 0.25, "stop_pct": -1.0,
-                   "max_hold_min": 10, "cooldown_min": 5,
+                   "min_chg_pct": 0.3, "max_chg_pct": 0.8, "target_pct": 1.0,
+                   "trail_activation_pct": 0.60, "trail_drop_pct": 0.20, "stop_pct": -0.80,
+                   "max_hold_min": 8, "cooldown_min": 5,
                    "symbol_cooldown_min": 20, "symbol_cooldown_scope": "all",
-                   "cost_mult": 5, "max_cost_pct": 0.25,
-                   "max_trades_per_day": 6, "max_daily_loss_pct": 2.0},
+                   "cost_mult": 5, "max_cost_pct": 0.15,
+                   "max_trades_per_day": 3, "max_daily_loss_pct": 1.0,
+                   "max_position_pct": MAX_POSITION_PCT},
     },
     "tape_sweep": {
         "key": "tape_sweep", "label": "체결 스파이크", "name": "대형 매수 체결 스파이크",
         "style": "체결불균형 · 초단타", "kind": "tape", "legacy": False, "btc_filter": True,
-        "role": "rebuilt",
+        "role": "retired",
         "entry": ("10초 내 단일 매수 체결 800만↑ & 3분 평균 체결 금액의 6배↑(대형 매수 스윕) + "
                   "15초 가격 +0.20%↑ · 10초 매수 75%↑ · 왕복비용 0.25%↓"),
         "exit": ("목표 +1.2% · 트레일링 +0.7%→고점 -0.25% · 손절 -0.8% · 최대 6분 · "
@@ -454,19 +535,22 @@ BTC_FILTER_EXEMPT = tuple(k for k in STRATEGY_KEYS if not STRATEGIES[k].get("btc
 
 
 def _retired_block():
-    """퇴출 전략과 진단 (v4.0 퇴출 3 + v5.3 퇴출 1)."""
+    """퇴출 전략과 진단 (v4.0 퇴출 3 + v5.3 퇴출 1 + v5.4 퇴출 6)."""
     out = {}
     for k in RETIRED_KEYS:
         out[k] = {"key": k, "diagnosis": RETIRED_DIAGNOSIS.get(k, ""), "retired_in": "v4.0"}
     for k in RETIRED_V53:
-        out[k] = {"key": k, "diagnosis": RETIRED_V53_DIAGNOSIS.get(k, ""), "retired_in": VERSION}
+        out[k] = {"key": k, "diagnosis": RETIRED_V53_DIAGNOSIS.get(k, ""), "retired_in": "v5.3"}
+    for k in RETIRED_V54:
+        out[k] = {"key": k, "label": STRATEGIES[k]["label"], "name": STRATEGIES[k]["name"],
+                  "diagnosis": RETIRED_V54_DIAGNOSIS.get(k, ""), "retired_in": VERSION}
     return out
 
 
 def _rules_block():
     """대시보드·Gist에 저장하는 규칙 요약 (정적)."""
     return {
-        "engine": f"Upbit WebSocket trade stream (tick-level) · 10전략 병렬 리그 v{VERSION}",
+        "engine": f"Upbit WebSocket trade stream (tick-level) · 4전략 병렬 리그 v{VERSION}",
         "tick_interval_sec": TICK_INTERVAL_SEC,
         "seed_per_strategy": DEFAULT_SEED,
         "short_window_sec": 15,
@@ -484,27 +568,26 @@ def _rules_block():
         "cost_gates": {
             "volatility_gate": ("10분 레인지(%)가 전략별 하한 미만인 종목은 진입 금지 "
                                 "(대형주는 목표 도달이 불가능하므로 자동 제외)"),
-            "cost_mult": ("목표 익절폭이 왕복 실비용(수수료 0.10% + 호가 1틱)의 cost_mult배(5배) "
-                          "미만이면 진입 금지 — 수수료·호가 벽 방지 (v5.3은 전 10계좌 적용)"),
-            "max_cost_pct": ("왕복 실비용 0.25% 초과 종목은 진입 금지 (v5.3 신설). "
-                             "비용은 확정, 우위는 불확실하다 — 로그에서 상한을 조이면 건당 손익이 "
-                             "단조 개선됐다(0.32%→-0.280%, 0.25%→-0.224%)"),
-            "chase_cap": ("3분 변동이 상한(급등 추격 +1.5%, 눌림·돌파 +2.0%)을 넘은 '이미 오른' "
-                          "자리는 진입 금지 (v5.3)"),
+            "cost_mult": ("목표 익절폭이 왕복 실비용(수수료 0.10% + 호가 1틱)의 cost_mult배 "
+                          "미만이면 진입 금지 — 수수료·호가 벽 방지"),
+            "max_cost_pct": ("왕복 실비용 상한을 v5.4에서 더 조였다 — 대형주 계좌 0.15%, 알트 계좌 0.20% "
+                             "(v5.3은 전 계좌 0.25%). 200청산에서 비용 0.14% 미만 -0.184%/건 vs "
+                             "0.22~0.26% -0.390%/건 — 싼 쪽이 확실히 나았다"),
+            "chase_cap": ("3분 변동이 상한(+0.8%)을 넘은 '이미 오른' 자리는 진입 금지 "
+                          "(v5.3 +1.5~2.0% → v5.4 +0.8%. 0.5% 미만 -0.199% vs 1.0~2.0% -0.513%/건)"),
             "trend_guard": "30m은 3분 흐름이 0% 이상일 때만 눌림 매수 (v5.3 — 하락 중 칼날 금지)",
-            "daily_cap": "전략별 1일 거래(청산) 상한 6~10회로 수수료 예산을 강제 (10m도 v5.3에서 신설)",
-            "daily_loss": ("계좌가 그날 시작 자산 대비 -2.0%에 닿으면 당일 신규 진입 중단 "
-                           "(v5.3 신설 · 1일 리스크 예산)"),
-            "hold_cap": ("보유 시간 상한만으로 시간 청산: 모멘텀·돌파 6전략(3m·10m·pullback·vwap·bb·box)과 "
-                         "30m는 12분, confirmed_surge 10분, panic_bounce 10분, tape_sweep 6분 — "
-                         "중간에 인위적으로 끊는 정체 청산(STAGNATION)은 v5.2에서 철폐"),
+            "daily_cap": "전략별 1일 거래(청산) 상한 3회로 수수료 예산을 강제 (v5.4: 6~10회 → 3회)",
+            "daily_loss": ("계좌가 그날 시작 자산 대비 -1.0%에 닿으면 당일 신규 진입 중단 "
+                           "(v5.4: -2.0% → -1.0%)"),
+            "position_size": (f"1회 진입은 계좌의 {MAX_POSITION_PCT:.0f}%만 (v5.4 신설). "
+                              "기대값이 음수인 구간에서 전액 복리 베팅은 손실을 기하급수로 키운다"),
+            "hold_cap": ("보유 시간 상한만으로 시간 청산: 30m 10분, bb·box·confirmed 8분 "
+                         "(v5.4: 12·12·10분 → 10·8·8분). 200청산 중 62%가 12분 시간초과로 "
+                         "가격손익 평균 -0.15% — 기다림에 우위가 없었다"),
         },
         "btc_filter": {"enabled": True, "sma_window": "15분봉 20이평", "threshold_pct": -0.2,
-                       "note": ("BTC가 20이평 대비 -0.2% 초과 하회하면 모멘텀·돌파 9전략 신규 진입 "
-                                "차단(보유 유지). 역추세 1전략(투매 과매도 반등)만 예외 — 단 v5.3부터 "
-                                "약세장에서는 -5.0% 투매 · BID 75%로 조건을 강화한다"),
-                       "bear_tightening": {"strategy": "panic_bounce",
-                                           "min_drop_pct": -5.0, "min_bid_ratio": 0.75},
+                       "note": ("BTC가 20이평 대비 -0.2% 초과 하회하면 4전략 전부 신규 진입 차단"
+                                "(보유 유지). v5.4는 역추세 예외(panic_bounce)를 퇴출해 예외가 없다"),
                        "exempt_strategies": list(BTC_FILTER_EXEMPT)},
         "market_filter": {"stablecoin_excluded": True,
                           "excluded_markets": sorted(EXCLUDED_MARKETS),
@@ -635,7 +718,7 @@ def new_league_state(seed=DEFAULT_SEED):
         "version": VERSION,
         "status": "WAITING_FOR_SIGNAL",
         "engine": "ws_tick_v5_league",
-        "mode": "ten_strategy_league",
+        "mode": "four_strategy_league",
         "initialized_at": now_str,
         "initial_capital": total,
         "cash_krw": total,
@@ -648,7 +731,7 @@ def new_league_state(seed=DEFAULT_SEED):
         "losses": 0,
         "recent_trades": [],
         "last_checked_time": now_str,
-        "last_event": f"v{VERSION} 10전략 리그 초기화 — 웹소켓 틱 스트림 대기",
+        "last_event": f"v{VERSION} 4전략 리그 초기화 — 웹소켓 틱 스트림 대기",
         "rules": RULES_V4,
         "strategies": strategies,
         "strategy_order": list(STRATEGY_KEYS),
@@ -887,14 +970,14 @@ def _state_equity(d):
 
 
 def migrate_from_v5(old):
-    """v5.x → v5.3(하위 전략 손질) **무손실 승계**.
+    """v5.x → v5.4 **무손실 승계** (하위 6계좌 퇴출).
 
-    · 9계좌의 잔고·전적·포지션·쿨다운·매매내역을 그대로 이어받는다(리셋 없음).
-    · `alt_rs`는 퇴출 → `v5_2_archive`에 최종 성적표·진단을 남기고, 그 계좌의 잔고·전적은
-      `confirmed_surge`가 이어받는다(총자산 불변, 통합 수익률 기준도 그대로).
-    · 규칙 파라미터·설명만 코드 정의(v5.3)로 교체한다. 파라미터가 실제로 바뀐 계좌는
-      `rules_effective_from`을 승계 시각으로 옮겨 1일 거래·손실 예산을 새 규칙부터 다시 센다.
-    · v4_archive · v5_fix · v5_2_fix 이력은 보존하고, 이번 승계 내역은 `v5_3_fix`에 남긴다.
+    · 오늘 살아있는 4계좌(`STRATEGY_KEYS`)의 잔고·전적·포지션·쿨다운·매매내역을 그대로 이어받는다.
+    · 나머지 계좌는 `v5_3_archive`에 최종 성적표·진단을 남긴다(퇴출 계좌의 잔고도 그대로 보존 —
+      총자산 = 라이브 4계좌 + 아카이브 계좌 합으로 불변, 리셋 없음).
+    · 규칙 파라미터가 실제로 바뀐 계좌는 `rules_effective_from`을 승계 시각으로 옮겨
+      1일 거래·손실 예산을 새 규칙부터 다시 센다.
+    · v4_archive · v5_fix · v5_2_fix · v5_3_fix 이력은 보존하고, 이번 승계 내역은 `v5_4_fix`에 남긴다.
     """
     state = new_league_state()
     old = old or {}
@@ -902,32 +985,27 @@ def migrate_from_v5(old):
     now = fmt(kst_now())
     carried, changed, archived = [], [], []
 
-    # ---- 1. 퇴출 계좌 → v5.2 아카이브 (성적표·진단 보존) ----
-    retired_src = {}
-    for key in RETIRED_V53:
-        src = old_strats.get(key)
-        if isinstance(src, dict):
-            retired_src[key] = src
-            archived.append(key)
+    # ---- 1. v5.3 리그 최종 성적표 (10계좌 전체) + 퇴출 6계좌 ----
     rows = []
-    for key in old.get("strategy_order") or list(old_strats.keys()):
+    for key in (old.get("strategy_order") or list(old_strats.keys())):
         src = old_strats.get(key)
         if not isinstance(src, dict):
             continue
-        if key in RETIRED_V53:
+        if key in RETIRED_V54:
+            archived.append(key)
+            rows.append(_v4_strategy_row(src, key, "retired", RETIRED_V54_DIAGNOSIS.get(key, "")))
+        elif key in RETIRED_V53 or key not in STRATEGY_KEYS:
+            archived.append(key)
             rows.append(_v4_strategy_row(src, key, "retired", RETIRED_V53_DIAGNOSIS.get(key, "")))
-        elif key in KEPT_KEYS:
+        else:
             rows.append(_v4_strategy_row(
                 src, key, "kept",
-                "개념·밴드는 유지하고 추격 상한(3분 +1.5%)·비용 상한(0.25%)·1일 상한(8~10회)만 조였다."))
-        elif key in NEW_KEYS:
-            rows.append(_v4_strategy_row(
-                src, key, "new", V53_DIAGNOSIS.get(key, "")))
-        else:
-            rows.append(_v4_strategy_row(src, key, "rebuilt", V53_DIAGNOSIS.get(key, "")))
+                V54_KEEP_DIAGNOSIS.get(key, "") +
+                " v5.4에서 비용·추격 상한·목표·보유·1일 예산을 조이고 40% 고정 비중으로 계속 기록한다."))
     retired_rows = [r for r in rows if r["decision"] == "retired"]
     if rows:
-        state["v5_2_archive"] = {
+        prev_53 = old.get("v5_3_fix") or {}
+        state["v5_3_archive"] = {
             "version": old.get("version"),
             "period": {"from": old.get("initialized_at"), "to": now},
             "archived_at": now,
@@ -952,11 +1030,13 @@ def migrate_from_v5(old):
                                   / sum(r["initial_capital"] for r in retired_rows) * 100, 2)
                             if retired_rows else 0.0),
             },
-            "note": ("v5.2 리그의 최종 성적표. `alt_rs`는 퇴출되어 그 손익은 이후 집계에서 빠지고, "
-                     "잔고·전적은 `confirmed_surge` 계좌가 이어받는다(총자산 불변). "
-                     "나머지 9계좌는 규칙만 손질되어 계속 기록된다."),
+            "note": ("v5.3 리그의 최종 성적표. 하위 6계좌(`panic_bounce`·`10m`·`3m`·`vwap_breakout`"
+                     "·`pullback_reentry`·`tape_sweep`)를 퇴출하고 그 손익은 이후 라이브 집계에서 빠진다"
+                     " (잔고는 이 아카이브에 그대로 보존). 살아남은 4계좌는 잔고·전적을 이어받아 "
+                     "규칙만 조여 계속 기록한다."),
             "fill_model": {"fee_round_trip_pct": round(2 * FEE_RATE * 100, 3),
-                           "spread": "왕복 호가 1틱 (매수 +0.5틱 / 매도 -0.5틱)"},
+                           "spread": f"왕복 호가 1틱 (매수 +{SPREAD_TICKS}틱 / 매도 -{SPREAD_TICKS}틱)"},
+            "prev_fix": prev_53 or None,
             "strategies": rows,
         }
 
@@ -971,20 +1051,25 @@ def migrate_from_v5(old):
                 dst[field] = src[field]
         if src.get("initial_capital"):
             dst["initial_capital"] = float(src["initial_capital"])
-        old_params = src.get("params") if isinstance(src.get("params"), dict) else {}
-        if old_params != STRATEGIES[key]["params"]:
-            changed.append(key)
-            dst["rules_effective_from"] = now
-        else:
-            dst["rules_effective_from"] = src.get("rules_effective_from") or now
+        # v5.4는 비용·추격·보유 상한뿐 아니라 공통 리스크(40% 비중·1일 예산)도 바꿨으므로
+        # 승계한 전 계좌의 1일 예산 시계를 새 규칙 시점으로 옮긴다.
+        changed.append(key)
+        dst["rules_effective_from"] = now
         dst["carried_over"] = bool(src.get("carried_over", True))
         dst["carried_from_version"] = src.get("carried_from_version") or old.get("version")
         dst["rules_changed"] = key in changed
         dst["rules_changed_in"] = VERSION if key in changed else src.get("rules_changed_in")
-        dst["day_start_date"] = None                      # v5.3 1일 손실 예산 기준은 첫 틱에 기록
+        dst["day_start_date"] = None                      # 1일 손실 예산 기준은 첫 틱에 기록
         dst["day_start_equity"] = round(_state_equity(src), 2)
         if dst.get("position"):
-            dst["status"] = "IN_POSITION"
+            # 규칙이 바뀐 포지션은 새 규칙으로 억지 청산하지 않고 다음 틱에 시장가로 정리한다
+            dst["position"]["force_exit_reason"] = (
+                f"v{VERSION} 규칙 손질 — 이전 규칙 포지션 정리(시장가)")
+            dst["last_event"] = "♻️ v5.4 승계 — 보유 포지션을 다음 틱에 정리합니다"
+        else:
+            dst["status"] = "WAITING_FOR_SIGNAL"
+            dst["last_event"] = (f"v{old.get('version')} 전적 {dst.get('total_trades', 0)}전 "
+                                 f"{dst.get('wins', 0)}승 {dst.get('losses', 0)}패 승계 · v5.4 규칙 적용")
         for trade in dst.get("recent_trades") or []:
             if isinstance(trade, dict):
                 trade.setdefault("strategy", key)
@@ -992,42 +1077,11 @@ def migrate_from_v5(old):
                 trade.setdefault("strategy_name", dst["name"])
         carried.append(key)
 
-    # ---- 3. 신규 계좌: 퇴출 계좌의 잔고·전적을 이어받는다 (총자산 불변) ----
-    inherited = []
-    inherited_src = []
-    for key, src in zip(NEW_V53, [retired_src[k] for k in RETIRED_V53 if k in retired_src]):
-        dst = state["strategies"][key]
-        for field in CARRY_FIELDS:
-            if field in src and src[field] is not None:
-                dst[field] = src[field]
-        if src.get("initial_capital"):
-            dst["initial_capital"] = float(src["initial_capital"])
-        dst["rules_effective_from"] = now
-        dst["carried_over"] = True
-        dst["carried_from_version"] = old.get("version")
-        dst["carried_from_strategy"] = RETIRED_V53[0] if RETIRED_V53 else None
-        dst["rules_changed"] = True
-        dst["rules_changed_in"] = VERSION
-        dst["day_start_date"] = None
-        dst["day_start_equity"] = round(_state_equity(src), 2)
-        for trade in dst.get("recent_trades") or []:
-            if isinstance(trade, dict):
-                trade.setdefault("strategy", key)
-                trade.setdefault("strategy_label", dst["label"])
-                trade.setdefault("strategy_name", dst["name"])
-        if dst.get("position"):                           # 승계 계좌 규칙이 다르므로 시장가 정리
-            dst["position"]["force_exit_reason"] = f"v{VERSION} 규칙 교체 — 이전 규칙 포지션 정리(시가)"
-        else:
-            dst["status"] = "WAITING_FOR_SIGNAL"
-            dst["last_event"] = (f"♻️ 퇴출 계좌({dst.get('carried_from_strategy')})의 잔고·전적 승계 — "
-                                 f"{dst['name']} 규칙으로 시작")
-        inherited.append(key)
-        inherited_src.append(src)
-
     state["v4_archive"] = old.get("v4_archive")
     state["migrated_from"] = old.get("migrated_from")
     state["v5_fix"] = old.get("v5_fix")
     state["v5_2_fix"] = old.get("v5_2_fix")
+    state["v5_3_fix"] = old.get("v5_3_fix")
     state["initialized_at"] = old.get("initialized_at") or state["initialized_at"]
     if old.get("peak_equity") is not None:
         state["peak_equity"] = old["peak_equity"]
@@ -1038,36 +1092,39 @@ def migrate_from_v5(old):
         row = old_strats.get(key) or {}
         return float(row.get("current_equity") or row.get("cash_krw") or 0)
 
-    state["v5_3_fix"] = {
+    state["v5_4_fix"] = {
         "from_version": old.get("version"),
         "to_version": VERSION,
         "at": now,
         "carried_keys": carried,
-        "inherited_keys": inherited,
         "retired_keys": archived,
         "rules_changed_keys": changed,
-        "carried_trades": sum(int((old_strats.get(k) or {}).get("total_trades") or 0)
-                              for k in carried + inherited),
-        "carried_equity": round(sum(_equity_of(k) for k in carried)
-                                + sum(_state_equity(s) for s in inherited_src)),
-        "carried_positions": [k for k in carried + inherited
+        "carried_trades": sum(int((old_strats.get(k) or {}).get("total_trades") or 0) for k in carried),
+        "carried_equity": round(sum(_equity_of(k) for k in carried)),
+        "retired_equity": round(sum(_equity_of(k) for k in archived)),
+        "retired_ret_pct": state["v5_3_archive"]["retired_totals"]["ret_pct"]
+        if state.get("v5_3_archive") else None,
+        "carried_positions": [k for k in carried
                               if (state["strategies"][k].get("position") or {}).get("market")],
         "changes": [
-            "비용 상한(max_cost_pct 0.25%) 전 계좌 신설 — panic_bounce는 비용 게이트가 없었다",
-            "추격 상한: 급등 3분 +1.5% / 눌림·돌파 +2.0% 초과 진입 금지",
-            "1일 리스크 예산(max_daily_loss_pct 2.0%) 신설 — 당일 손실 한도 도달 시 신규 진입 중단",
-            "1일 거래 상한: 10m 신설(10회), 3m 8회, 30m 8회, panic 6회, pullback·vwap 8회, bb·box·tape·confirmed 6회",
-            "alt_rs 퇴출 → v5_2_archive, 계좌(잔고·전적)는 confirmed_surge가 승계",
-            "confirmed_surge 신설: 15초 1,500만↑ · 5.0배 · BID 85%↑ · 3분 +0.3~1.5% · 목표 +1.5%/손절 -1.0%",
-            "panic_bounce 재설계: -4.0% 투매(약세장 -5.0% · BID 75%) · 손절 -1.05% · 10분 · 동일종목 30분",
-            "30m 추세 가드: 3분 흐름 ≥ 0일 때만 눌림 매수 (로그 20건 전부 하락 중 진입이었다)",
-            "tape_sweep 재설계: 단일 매수 체결 800만↑ · 6배↑ · BID 75% · 목표 +1.2%/손절 -0.8%/6분",
+            "하위 6계좌 퇴출: panic_bounce(-71.44%) · 10m(-62.73%) · 3m(-57.39%) · "
+            "vwap_breakout(-45.77%, 최근 건당 -0.549%) · pullback_reentry(-47.62%) · "
+            "tape_sweep(-34.89%) → v5_3_archive 보존",
+            "비용 상한 강화: 전 계좌 0.25% → 대형주(30m·confirmed_surge) 0.15% / 알트(bb·box) 0.20%",
+            "추격 상한 강화: 3분 변동 +1.5~+2.0% → +0.8% (이미 오른 자리 금지)",
+            "목표 현실화: 30m +0.60% · confirmed +1.00% · box +1.00% · bb +1.10%",
+            "트레일링 앞당김: 30m +0.40%→-0.18% · confirmed 0.60%/0.20% · box 0.60%/0.22% · bb 0.65%/0.25%",
+            "손절 축소: box -1.2→-0.90% · bb -1.3→-0.90% · confirmed -1.0→-0.80% · 30m -0.50→-0.45%",
+            "보유 상한 단축: 30m 12→10분, bb·box 12→8분, confirmed 10→8분",
+            "1일 거래 상한 6~10회 → 3회, 1일 손실 한도 -2.0% → -1.0%",
+            "계좌 전액 베팅 → 40% 고정 비중(MAX_POSITION_PCT) — 음의 기대값 구간의 복리 파산 속도 완화",
+            "신규 전략 없음: 200청산 로그에 비용(0.10%)을 넘는 양(+) 기대값 코호트가 없었다",
         ],
-        "note": ("잔고·전적·포지션 무손실 승계. 규칙이 바뀐 계좌만 1일 예산 시계를 리셋하고, "
-                 "퇴출 계좌의 잔고는 신규 계좌가 이어받아 총자산과 통합 수익률 기준을 유지한다."),
+        "note": ("잔고·전적·포지션 무손실 승계. 퇴출 6계좌의 잔고는 v5_3_archive에 그대로 보존되어 "
+                 "총자산(라이브 + 아카이브)이 불변이고, 통합 수익률 기준도 유지된다."),
     }
     print(f"[Engine] Migrated v{old.get('version')} -> v{VERSION}: carried {len(carried)} accounts "
-          f"(+{inherited} from {archived}), rules changed {changed}")
+          f"{carried}, retired {archived}, rules changed {changed}")
     return state
 
 
@@ -1077,7 +1134,7 @@ def ensure_league_state():
     - 이미 v5.2면 누락 전략만 채우고 규칙 정의를 최신화
     - v5.x(5.0·5.1)면 **잔고·전적 무손실 승계** (파라미터만 교체, `migrate_from_v5`)
     - v4.0이면 승계·재설계·퇴출 마이그레이션 (아카이브 생성)
-    - 그 외/손상 상태면 10전략 × 200만 원 신규 시드
+    - 그 외/손상 상태면 4전략 × 200만 원 신규 시드
     - Gist가 설정돼 있는데 원격 로드에 실패한 경우에는 **절대 마이그레이션/원격 저장을 하지 않는다**
       (낡은 로컬 state.json으로 라이브 전적을 덮어쓰는 사고 방지). 엔진이 5초 간격으로 재시도한다.
     """
@@ -1109,6 +1166,8 @@ def ensure_league_state():
         state["strategy_order"] = list(STRATEGY_KEYS)
         state.setdefault("v4_archive", None)
         state.setdefault("v5_2_archive", None)
+        state.setdefault("v5_3_archive", None)
+        state.setdefault("v5_4_fix", None)
         # 규칙 적용 시점: 이미 마이그레이션된 상태에는 승계 시각을 한 번만 채운다
         migrated_at = ((state.get("migrated_from") or {}).get("at")) or fmt(kst_now())
         for k in STRATEGY_KEYS:
@@ -1260,7 +1319,7 @@ def _close_position(st, price, reason, now, exit_kind):
     pnl = net - float(pos["cost_krw"])
     gain_pct = (sell_price - entry_price) / entry_price * 100.0
 
-    st["cash_krw"] = net
+    st["cash_krw"] = float(st.get("cash_krw") or 0.0) + net     # v5.4: 미투입 현금 유지
     st["total_realized_pnl"] = float(st.get("total_realized_pnl", 0.0)) + pnl
     st["total_trades"] = int(st.get("total_trades", 0)) + 1
     if pnl > 0:
@@ -1725,7 +1784,11 @@ def _enter(st, snap, now, stream, why):
     if is_excluded_market(market):      # 이중 안전장치 — 제외 마켓은 절대 체결하지 않는다
         return None
     name = (stream.names().get(market) if stream else None) or market.replace("KRW-", "")
-    invest = float(st["cash_krw"])
+    cash = float(st["cash_krw"])
+    p = st.get("params") or {}
+    # v5.4: 계좌 전액이 아니라 max_position_pct(기본 40%)만 건다. 나머지는 현금으로 남긴다.
+    pct = float(p.get("max_position_pct") or 100.0)
+    invest = cash * max(0.0, min(100.0, pct)) / 100.0
     if invest <= 0:
         return None
     ref_price = float(snap["last_price"])
@@ -1742,6 +1805,7 @@ def _enter(st, snap, now, stream, why):
         "highest_price": price,
         "coin_qty": qty,
         "cost_krw": invest,
+        "position_pct": round(pct, 1),
         "entry_time": fmt(now),
         "entry_ts_ms": _now_ms(),
         "entry_type": f"WS_{st['kind'].upper()}",
@@ -1755,7 +1819,7 @@ def _enter(st, snap, now, stream, why):
         "last_price": price,
         "unrealized_pct": 0.0,
     }
-    st["cash_krw"] = 0.0
+    st["cash_krw"] = round(cash - invest, 8)
     st["status"] = "IN_POSITION"
     st["recent_trades"].append({
         "type": "BUY",
@@ -1790,7 +1854,7 @@ def _watch_line(st, best_any, snap_count):
 
 
 def _aggregate(state, stream):
-    """10전략 합산 + 수익률 리더보드."""
+    """4전략 합산 + 수익률 리더보드."""
     total_equity = total_capital = cash = pnl = 0.0
     trades = wins = losses = 0
     merged = []
@@ -1978,7 +2042,7 @@ def run_sniper_tick(stream=None):
             pos["unrealized_pct"] = round(gain, 2)
             st["last_event"] = f"HOLDING {pos.get('name')}({pos['market']}) {gain:+.2f}%"
 
-    # ---------- 2. 공유 시장 스냅샷 (10전략이 같은 데이터를 동시에 판단) ----------
+    # ---------- 2. 공유 시장 스냅샷 (4전략이 같은 데이터를 동시에 판단) ----------
     btc = _btc_trend_cached()
     state["btc_trend"] = btc
     bearish = bool(RULES_V4["btc_filter"]["enabled"] and btc.get("is_bearish"))
@@ -2112,8 +2176,8 @@ def run_sniper_tick(stream=None):
     else:
         lead = state["leaderboard"][0] if state.get("leaderboard") else None
         state["last_event"] = (
-            f"10전략 대기 · 선두 {lead['name']}({lead['ret_pct']:+.2f}%)" if lead
-            else "10전략 대기")
+            f"{len(STRATEGY_KEYS)}전략 대기 · 선두 {lead['name']}({lead['ret_pct']:+.2f}%)" if lead
+            else f"{len(STRATEGY_KEYS)}전략 대기")
 
     trade_event = any(("BUY" in e or "SELL" in e) for e in events)
     save_state(state, remote=True, force_remote=trade_event)

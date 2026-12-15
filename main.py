@@ -35,7 +35,7 @@ _boot = {"started_at": None, "ticks": 0, "last_error": None}
 
 
 def engine_loop():
-    """1.5초 주기 판단 루프 (단일 스레드 — 10전략 상태 경합 방지)."""
+    """1.5초 주기 판단 루프 (단일 스레드 — 4전략 상태 경합 방지)."""
     print(f"[Bot Engine] v{VERSION} 10-strategy league loop started "
           f"(interval {TICK_INTERVAL_SEC}s, strategies {len(STRATEGY_KEYS)}).")
     time.sleep(1.0)
@@ -60,7 +60,7 @@ def engine_loop():
 
 
 def ws_watch_loop():
-    """웹소켓·캔들·10전략 상태 60초 주기 로그 (Render 로그 검증용)."""
+    """웹소켓·캔들·4전략 상태 60초 주기 로그 (Render 로그 검증용)."""
     while is_running:
         try:
             s = stream.stats()
@@ -104,7 +104,7 @@ async def lifespan(app: FastAPI):
     print("[Bot Engine] Shutting down.")
 
 
-app = FastAPI(title="도현의 테크브리프 · 10대 단타 전략 실시간 비교 리그 v5.3", lifespan=lifespan)
+app = FastAPI(title="도현의 테크브리프 · 단타 전략 실시간 비교 리그 v5.4", lifespan=lifespan)
 
 
 def _trim_trades(strategy_state, keep=0):
@@ -163,26 +163,49 @@ def _merged_status():
         "strategy_count": len(STRATEGY_KEYS),
     }
 
-    # v4.0 퇴출 계좌는 라이브 수익률과 분리해 보여준다 (숨기지 않고 별도 표기)
+    # 퇴출 계좌는 라이브 수익률과 분리해 보여준다 (숨기지 않고 별도 표기)
+    # v5.4: 퇴출 계좌가 두 세대(v4.0 3계좌 + v5.3 6계좌)이므로 두 아카이브를 합산한다.
     archive = state.get("v4_archive") or {}
     retired = archive.get("retired_totals") or {}
+    arc53 = state.get("v5_3_archive") or {}
+    retired53 = arc53.get("retired_totals") or {}
+    retired_all = {
+        "count": (retired.get("count") or 0) + (retired53.get("count") or 0),
+        "initial_capital": (retired.get("initial_capital") or 0) + (retired53.get("initial_capital") or 0),
+        "final_equity": (retired.get("final_equity") or 0) + (retired53.get("final_equity") or 0),
+        "trades": (retired.get("trades") or 0) + (retired53.get("trades") or 0),
+        "realized_pnl": (retired.get("realized_pnl") or 0) + (retired53.get("realized_pnl") or 0),
+    }
+    if retired_all["initial_capital"]:
+        retired_all["ret_pct"] = round(
+            (retired_all["final_equity"] - retired_all["initial_capital"])
+            / retired_all["initial_capital"] * 100, 2)
+    else:
+        retired_all["ret_pct"] = None
     alltime = {
         "live_equity": data.get("current_equity"),
         "live_initial": data.get("initial_capital"),
         "live_ret_pct": data.get("current_ret_pct"),
-        "retired_equity": retired.get("final_equity"),
-        "retired_initial": retired.get("initial_capital"),
-        "retired_ret_pct": retired.get("ret_pct"),
-        "retired_count": retired.get("count"),
+        "retired_equity": retired_all["final_equity"] or None,
+        "retired_initial": retired_all["initial_capital"] or None,
+        "retired_ret_pct": retired_all["ret_pct"],
+        "retired_count": retired_all["count"],
+        "retired_detail": [
+            {"version": "v4.0", "count": retired.get("count"), "equity": retired.get("final_equity"),
+             "initial": retired.get("initial_capital"), "ret_pct": retired.get("ret_pct")},
+            {"version": "v5.3", "count": retired53.get("count"),
+             "equity": retired53.get("final_equity"), "initial": retired53.get("initial_capital"),
+             "ret_pct": retired53.get("ret_pct")},
+        ],
     }
-    if retired.get("initial_capital") and data.get("current_equity") is not None:
-        all_equity = (data.get("current_equity") or 0) + (retired.get("final_equity") or 0)
-        all_initial = (data.get("initial_capital") or 0) + (retired.get("initial_capital") or 0)
+    if retired_all["initial_capital"] and data.get("current_equity") is not None:
+        all_equity = (data.get("current_equity") or 0) + retired_all["final_equity"]
+        all_initial = (data.get("initial_capital") or 0) + retired_all["initial_capital"]
         alltime.update({"all_equity": round(all_equity), "all_initial": round(all_initial),
                         "all_ret_pct": round((all_equity - all_initial) / all_initial * 100, 2)
                         if all_initial else None})
     data["league_all_time"] = alltime
-    data["retired_summary"] = retired
+    data["retired_summary"] = retired_all
 
     # v5.3: v5.2 리그 아카이브 요약 (alt_rs 퇴출 — 잔고는 confirmed_surge가 승계)
     arc52 = state.get("v5_2_archive") or {}
@@ -195,6 +218,18 @@ def _merged_status():
                          if r.get("decision") == "retired"],
     }
     data["v5_3_fix"] = state.get("v5_3_fix")
+    data["v5_4_fix"] = state.get("v5_4_fix")
+    data["v5_3_archive"] = {
+        "archived_at": arc53.get("archived_at"),
+        "version": arc53.get("version"),
+        "period": arc53.get("period"),
+        "league": arc53.get("league"),
+        "retired_totals": retired53,
+        "retired_keys": [r.get("key") for r in (arc53.get("strategies") or [])
+                         if r.get("decision") == "retired"],
+        "kept_keys": [r.get("key") for r in (arc53.get("strategies") or [])
+                      if r.get("decision") != "retired"],
+    }
     return data
 
 
@@ -255,6 +290,13 @@ def api_v2_archive():
 def api_v52_archive():
     """v5.2 리그 아카이브 — 퇴출 alt_rs의 최종 성적표와 10계좌 진단 (v5.3 승계 시 생성)."""
     return _archive_response("", "v5_2_archive")
+
+
+@app.get("/api/v5-3-archive")
+def api_v53_archive():
+    """v5.3 리그 아카이브 — 퇴출 6계좌(panic·10m·3m·vwap·pullback·tape)의 최종 성적표와
+    4계좌 유지 근거 (v5.4 승계 시 생성)."""
+    return _archive_response("", "v5_3_archive")
 
 
 @app.get("/api/v4-archive")

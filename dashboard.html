@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>🏆 10대 단타 전략 실시간 비교 리그 v5.3</title>
+<title>🏆 단타 전략 실시간 비교 리그 v5.4</title>
 <style>
   @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
   :root{
@@ -138,12 +138,12 @@
     <div>
       <div class="badges">
         <span class="badge b-brand">도현의 테크브리프</span>
-        <span class="badge b-gold">🏆 v5.3 · 10전략 리그</span>
+        <span class="badge b-gold">🏆 v5.4 · 4전략 리그</span>
         <span id="wsBadge" class="badge b-wait"><span class="dot off"></span>WS 연결 확인 중</span>
         <span id="btcBadge" class="badge b-wait">BTC 필터 확인 중</span>
       </div>
-      <h1>🏆 10대 단타 전략 실시간 비교 리그 v5.3</h1>
-      <div class="sub" id="subline">업비트 실시간 체결 스트림 1개 · 10개 독립 가상 계좌 동시 운용 · 전략당 모의 시드 200만 원(총 2,000만 원) · 체결 모델 수수료 0.10% + 호가 1틱</div>
+      <h1>🏆 단타 전략 실시간 비교 리그 v5.4</h1>
+      <div class="sub" id="subline">업비트 실시간 체결 스트림 1개 · 4개 독립 가상 계좌 동시 운용 · 전략당 모의 시드 200만 원(총 800만 원) · 1회 진입은 계좌의 40%만 · 체결 모델 수수료 0.10% + 호가 1틱</div>
     </div>
     <div style="text-align:right">
       <div class="small">마지막 엔진 판단</div>
@@ -152,7 +152,8 @@
   </header>
 
   <div class="tabs">
-    <button class="tab active" data-tab="v4" onclick="showTab('v4')">🏆 v5.3 리그 (10전략)</button>
+    <button class="tab active" data-tab="v4" onclick="showTab('v4')">🏆 v5.4 리그 (4전략)</button>
+    <button class="tab" data-tab="v53a" onclick="showTab('v53a')">📦 v5.3 아카이브</button>
     <button class="tab" data-tab="v4a" onclick="showTab('v4a')">📊 v4.0 진단</button>
     <button class="tab" data-tab="v2" onclick="showTab('v2')">📦 v2.0 아카이브</button>
     <button class="tab" data-tab="v1" onclick="showTab('v1')">📦 v1.0 아카이브</button>
@@ -163,15 +164,15 @@
     <div class="aggstrip card" id="aggStrip" style="margin-bottom:10px">통합 지표 불러오는 중…</div>
 
     <div class="card" style="margin-bottom:10px">
-      <div style="font-size:13px;font-weight:800">🔬 v5.2 실거래 200청산 진단 → v5.3 리그</div>
+      <div style="font-size:13px;font-weight:800">🔬 v5.3 실거래 200청산 진단 → v5.4 리그 (하위 6계좌 퇴출)</div>
       <div class="small" id="diagText" style="margin-top:6px;line-height:1.65">불러오는 중…</div>
     </div>
 
-    <h2>🥇 실시간 수익률 리더보드 <span class="hint">— 1위부터 10위, 행을 누르면 전략 상세</span></h2>
+    <h2>🥇 실시간 수익률 리더보드 <span class="hint">— 살아남은 4계좌, 행을 누르면 전략 상세</span></h2>
     <div class="board">
       <div class="bhead">
         <div>
-          <div class="btitle">10전략 순위표</div>
+          <div class="btitle">4전략 순위표</div>
           <div class="bmeta" id="boardMeta">—</div>
         </div>
         <div class="bmeta" id="boardUpdated">—</div>
@@ -225,7 +226,7 @@
       <div class="small" id="scanSummary" style="padding:7px 8px 2px">—</div>
     </div>
 
-    <h2>⚙️ 10전략 규칙표 <span class="hint">— 같은 시장 데이터, 다른 진입·청산 규칙</span></h2>
+    <h2>⚙️ 4전략 규칙표 <span class="hint">— 같은 시장 데이터, 다른 진입·청산 규칙</span></h2>
     <div class="card" style="padding:6px">
       <div style="overflow-x:auto">
         <table>
@@ -235,23 +236,27 @@
       </div>
     </div>
     <div class="note">
-      <b>v5.3 공통 비용·규칙·유니버스 규칙</b> — ① <b>변동성 게이트</b>: 10분 레인지가 전략별 하한(0.35~1.2%) 미만인 종목은 진입하지 않습니다.
-      BTC·ETH 같은 대형주는 20분에 0.2~0.4%밖에 못 움직여 목표에 닿을 수 없으므로 자동 제외됩니다.
-      ② <b>비용 게이트</b>: 목표 익절폭이 왕복 실비용(수수료 0.10% + 호가 1틱)의 5배 미만이면 진입하지 않고, <b>왕복 실비용 0.25% 초과 종목은 무조건 제외</b>합니다(v5.3 신설 — 비용은 확정, 우위는 불확실).
-      ③ <b>추격 상한</b>: 3분 변동이 급등 추격 +1.5% · 눌림·돌파 +2.0%를 넘은 '이미 오른' 자리는 사지 않습니다(v5.3 신설).
-      ④ <b>1일 거래 상한</b>: 전 계좌 하루 6~10회. v5.2까지 상한이 없던 <b>10m에도 10회</b>를 신설했습니다.
-      ⑤ <b>1일 리스크 예산</b>: 계좌가 그날 시작 자산 대비 <b>-2.0%</b>에 닿으면 당일 신규 진입을 멈춥니다(v5.3 신설).
+      <b>v5.4 공통 비용·규칙·유니버스 규칙</b> — ① <b>비용 상한 강화</b>: 왕복 실비용(수수료 0.10% + 호가 1틱)이
+      <b>대형주 계좌(30m·확인 급등) 0.15%</b>, <b>알트 계좌(BB 스퀴즈·박스 돌파) 0.20%</b>를 넘는 종목은 진입하지 않습니다
+      (v5.3은 전 계좌 0.25%). 200청산에서 비용 0.14% 미만은 건당 -0.184%, 0.22~0.26%는 -0.390%였습니다.
+      ② <b>추격 상한 +0.8%</b>: 3분 변동이 +0.8%를 넘은 '이미 오른' 자리는 사지 않습니다(v5.3 +1.5~+2.0% → v5.4 +0.8%).
+      0.5% 미만 진입은 -0.199%/건, 1.0~2.0% 진입은 -0.513%/건이었습니다.
+      ③ <b>1회 진입은 계좌의 40%</b>만 겁니다 — 기대값이 음수인 구간에서 계좌 전액 복리 베팅은 손실을 기하급수로 키웁니다.
+      ④ <b>1일 거래 상한 3회</b> · <b>1일 손실 한도 -1.0%</b>(v5.3은 6~10회 · -2.0%). 거래 횟수 자체가 비용이었습니다.
+      ⑤ <b>보유 상한</b>: 30m 10분, 나머지 8분(v5.3 12·12·10분). 200청산의 62%가 12분 시간초과였고 그 가격손익은 평균 -0.15% — 기다림에 우위가 없었습니다.
       ⑥ <b>체결 모델</b>: 매수 관측가 +0.5틱 / 매도 관측가 -0.5틱(왕복 1틱). 목표 익절은 목표가 체결(초과분 미반영·보수적).
-      ⑦ <b>보유 상한</b>: 모멘텀·돌파 6전략과 30m는 12분, confirmed_surge·panic_bounce 10분, tape_sweep 6분.
-      ⑧ <b>전략 교체</b>: <b>alt_rs를 퇴출</b>하고(v5.2 아카이브 보존), 그 계좌 잔고·전적을 <b>confirmed_surge</b>(15초 1,500만↑ · 5.0배 · BID 85%↑ · 목표 +1.5%/손절 -1.0%)가 이어받았습니다.
-      <br>공통 리스크 규칙 — BTC 15분봉 20이평 대비 <b>-0.2% 초과 하회</b> 시 모멘텀·돌파 9전략 신규 진입 차단(보유 유지).
-      역추세 1전략(<b>투매 반등</b>)만 BTC 필터 예외지만, v5.3부터 <b>약세장에서는 -5.0% 투매 · BID 75%</b>로 조건을 강화합니다.
+      <br><b>v5.4 계좌 구성</b> — 하위 6계좌(<b>투매 반등 · 1,000만↑ · 300만↑ · VWAP 돌파 · 눌림 재진입 · 체결 스파이크</b>)를 퇴출해
+      <b>v5.3 아카이브</b>에 성적표·진단을 그대로 보존했습니다(잔고도 함께 보존 — 총자산 불변). 남은 4계좌는
+      <b>대형주 레인지 역추세(30m) · BB 스퀴즈 · 박스 돌파 · 확인 급등</b>이고, 넷 다 잔고·전적을 이어받아 규칙만 조였습니다.
+      <b>신규 전략은 넣지 않았습니다</b> — 200청산 로그에서 비용을 넘는 양(+) 기대값 코호트가 하나도 없었기 때문입니다.
+      <br>공통 리스크 규칙 — BTC 15분봉 20이평 대비 <b>-0.2% 초과 하회</b> 시 <b>4전략 전부</b> 신규 진입 차단(보유 유지).
+      v5.4는 역추세 예외(투매 반등)를 퇴출했으므로 <b>예외 계좌가 없습니다</b>.
       <b>스테이블코인(KRW-USDT·KRW-USDC 등)은 구독·1분봉 수집·신호 판정·체결에서 전면 제외</b>합니다.
-      재설계·신규 전략은 청산 사유와 무관하게 같은 종목 재진입을 15~30분 금지해 한 종목 몰빵을 막습니다.
+      같은 종목 재진입은 청산 사유와 무관하게 10~20분 금지해 한 종목 몰빵을 막습니다.
       <b>무거래 기준선은 0.00%</b>입니다 — 이 리그의 모든 계좌는 그 선을 넘어야 의미가 있습니다.
     </div>
 
-    <h2>📜 매매 기록 <span class="small" id="tradeFilterLabel" style="font-weight:500">— 10전략 통합</span></h2>
+    <h2>📜 매매 기록 <span class="small" id="tradeFilterLabel" style="font-weight:500">— 4전략 통합</span></h2>
     <div class="card" style="padding:7px 5px">
       <div class="scroll">
         <table>
@@ -279,6 +284,41 @@
     <div class="card" style="padding:6px"><div class="scroll"><table>
       <thead><tr><th>전략</th><th>종목</th><th style="text-align:right">진입</th><th style="text-align:right">청산</th><th style="text-align:right">손익%</th><th style="text-align:right">손익(원)</th><th>청산 사유</th></tr></thead>
       <tbody id="v4aTrades"><tr><td colspan="7" class="neu" style="padding:14px">불러오는 중…</td></tr></tbody>
+    </table></div></div>
+  </section>
+
+  <!-- ================= v5.3 ARCHIVE (퇴출 6계좌) ================= -->
+  <section id="tab-v53a" class="hidden">
+    <div class="card" style="margin-bottom:10px">
+      <div style="font-size:14px;font-weight:800">📦 v5.3 아카이브 — 하위 6계좌 퇴출</div>
+      <div class="small" id="v53Period" style="margin-top:4px">불러오는 중…</div>
+    </div>
+    <div class="grid g4" id="v53Stats"></div>
+    <div class="note" id="v53Note" style="margin-top:10px"></div>
+    <h2>🧾 전략별 최종 성적표와 진단 <span class="hint">— 퇴출 6 / 유지·손질 4</span></h2>
+    <div class="card" style="padding:6px"><div style="overflow-x:auto"><table>
+      <thead><tr><th>전략</th><th>결정</th><th style="text-align:right">최종자산</th><th style="text-align:right">수익률</th><th style="text-align:right">전적</th><th style="text-align:right" class="lib">최근20 시간초과</th><th>진단</th></tr></thead>
+      <tbody id="v53Rows"><tr><td colspan="7" class="neu" style="padding:14px">불러오는 중…</td></tr></tbody>
+    </table></div></div>
+    <h2>🔬 같은 200청산 리플레이 <span class="hint">— v5.3 규칙 vs v5.4 규칙</span></h2>
+    <div class="card" style="padding:10px 12px">
+      <table>
+        <thead><tr><th>구분</th><th style="text-align:right">거래</th><th style="text-align:right">합계 손익</th><th style="text-align:right">통합 수익률</th><th>비고</th></tr></thead>
+        <tbody>
+          <tr><td>v5.3 규칙 그대로 (10계좌·전액 베팅)</td><td class="mono" style="text-align:right">146</td><td class="mono down" style="text-align:right">-584,313원</td><td class="mono down" style="text-align:right;font-weight:800">-5.42%</td><td class="neu small">시드 2,000만 원 · 200청산 중 54건이 기존 게이트에 걸림</td></tr>
+          <tr><td><b>v5.4 규칙 (4계좌·40% 비중·3회/일·-1% 중단)</b></td><td class="mono" style="text-align:right">26</td><td class="mono down" style="text-align:right">-28,495원</td><td class="mono down" style="text-align:right;font-weight:800">-0.51%</td><td class="neu small">시드 800만 원 · 퇴출 6계좌 120건 제외 · 손실 폭 91% 감소</td></tr>
+        </tbody>
+      </table>
+      <div class="small" style="margin-top:7px;line-height:1.6">
+        리플레이는 <b>진입 게이트 · 퇴출 · 비중 · 1일 상한</b>만 재현합니다. 청산 규칙(목표·트레일링·보유 단축)은
+        틱 로그가 없어 재현할 수 없으므로 결과는 <b>보수적 추정치</b>입니다.
+        <b>남는 손실이 0이 아니라는 점이 중요합니다</b> — v5.4는 손실 속도를 늦춘 구조이고, 수익 구조로 뒤집히지는 않았습니다.
+      </div>
+    </div>
+    <h2>📜 퇴출 계좌 매매 기록 <span class="hint">— 최근 20건씩</span></h2>
+    <div class="card" style="padding:6px"><div class="scroll"><table>
+      <thead><tr><th>전략</th><th>종목</th><th style="text-align:right">청산</th><th style="text-align:right">보유</th><th style="text-align:right">손익%</th><th style="text-align:right">손익(원)</th><th>청산 사유</th></tr></thead>
+      <tbody id="v53Trades"><tr><td colspan="7" class="neu" style="padding:14px">불러오는 중…</td></tr></tbody>
     </table></div></div>
   </section>
 
@@ -315,7 +355,7 @@
 
   <footer>
     가상 자금 운용 대시보드 · 실계좌·실주문 없음 · 자체 알고리즘 설계<br>
-    Render 24/7 클라우드 · Gist 영속성 · v1·v2 아카이브 보존
+    Render 24/7 클라우드 · Gist 영속성 · v1·v2·v5.3 아카이브 보존
   </footer>
 </div>
 
@@ -352,8 +392,9 @@ const builtCards = {};
 
 function showTab(t){
   document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
-  ['v4','v4a','v2','v1'].forEach(x => $('tab-'+x).classList.toggle('hidden', x !== t));
+  ['v4','v4a','v53a','v2','v1'].forEach(x => $('tab-'+x).classList.toggle('hidden', x !== t));
   if (t === 'v4a') loadV4Archive();
+  if (t === 'v53a') loadV53Archive();
   if (t === 'v2') loadArchive('v2');
   if (t === 'v1') loadArchive('v1');
 }
@@ -527,7 +568,7 @@ function renderAgg(d){
       <span style="width:1px;height:14px;background:#1e2a3f"></span>
       <span>총 전적 <b style="color:var(--txt);font-size:12px">${tr}전 ${w}승 ${a.losses||0}패</b> (승률 ${wr})</span>
       <span style="width:1px;height:14px;background:#1e2a3f"></span>
-      <span>보유 <b style="color:var(--txt);font-size:12px">${a.active_positions||0}/10</b></span>
+      <span>보유 <b style="color:var(--txt);font-size:12px">${a.active_positions||0}/4</b></span>
       <span style="width:1px;height:14px;background:#1e2a3f"></span>
       <span>무거래 기준선 <b class="mono" style="color:var(--txt);font-size:12px">0.00%</b></span>
       <span style="width:1px;height:14px;background:#1e2a3f"></span>
@@ -563,32 +604,95 @@ function renderDiag(d){
   if (!el) return;
   const la = d.league_all_time || {};
   el.innerHTML = `
-    <b style="color:#e6eefc">v5.2의 손실도 방향이 아니라 빈도 × 비용이었습니다.</b>
-    v5.2 규칙이 돌던 11-17~11-20 3.5일 동안 670전이 더해지며 통합자산이 15,975,214 → 13,354,229원
-    (<b class="down mono">-16.4%</b>)으로 줄었습니다. 계좌별 최근 20청산(200건)을 뜯어보면 승률 41.5% ·
-    건당 <b class="down mono">-0.298%</b>, 손절 61건이 -1,255,359원으로 손실 전체를 만들었고
-    (평균 익절 +0.66% vs 평균 손절 -0.98%, 실현 손익비 <b>0.68</b>), 호가 1틱을 걷어낸 건당 가격손익은
-    <b>-0.07%</b> — <b>신호에 비용(왕복 0.10% + 1틱 = 평균 0.227%)을 넘길 우위가 없었습니다.</b><br>
-    <b style="color:#e6eefc">설계 손절보다 실현 손절이 항상 더 나빴습니다.</b>
-    10계좌 전부 설계 -1.0~-1.4%가 실현 -1.24~-1.59%로 <b>0.16~0.29%p</b> 밀렸습니다(틱 감시 청산).
-    v5.2까지 <b>10m에는 1일 상한이 없었고</b>(전체 275전 · 리그 최다), <b>panic_bounce에는 비용 게이트가 없어</b>
-    왕복 0.32~0.53% 종목에서 손실의 62%를 냈습니다. <b>30m</b>는 진입 20건 전부 3분 하락 중(떨어지는 칼날)이었습니다.
-    <div style="margin-top:6px"><b style="color:#e6eefc">v5.0 조치</b> — ① 변동성 게이트(10분 레인지 하한으로 대형주 자동 제외)
-    ② 비용 게이트(목표 ≥ 왕복 실비용×5) ③ 1일 거래 상한 ④ 호가 1틱 체결 반영
-    ⑤ 퇴출 3전략(RSI 과매도·대형주 스캘핑·매수 긁기) 아카이브 + 신규 3전략(박스 돌파·알트 상대강도·체결 스파이크)</div>
-    <div style="margin-top:6px"><b style="color:#e6eefc">v5.1 조치</b> — ① alt_rs 관측 하한 180s→150s (coverage_sec 최대가 179.x초라 0전이던 버그)
-    ② panic_bounce 트레일 +1.6%/-0.40%·손절 -1.3% ③ 모멘텀·돌파 7전략 12분 + 6분 무풍 정체 청산 ④ 30m 목표 +0.75%/손절 -0.50%/12분 —
-    <b>10계좌 잔고·전적은 그대로 승계</b>(무손실)</div>
-    <div style="margin-top:6px"><b style="color:#e6eefc">v5.2 조치</b> — ① 정체 청산(STAGNATION) 철폐 ② 목표 현실화(+1.4~+1.7%) ③ 3m·alt_rs 문턱 상향 ④ 10계좌 무손실 승계</div>
-    <div style="margin-top:6px"><b style="color:#e6eefc">v5.3 조치</b> — ① <b>비용 상한 0.25%</b> 전 계좌 신설(panic_bounce는 비용 게이트가 없었음)
-    ② <b>추격 상한</b>: 3분 +1.5%(급등) / +2.0%(눌림·돌파) 초과 진입 금지 ③ <b>1일 리스크 예산 -2.0%</b> 신설 — 당일 손실 한도에서 정지
-    ④ <b>1일 거래 상한</b> 정렬(10m 10회 신설, 전 계좌 6~10회) ⑤ <b>alt_rs 퇴출</b>(v5.2 아카이브) → 계좌는 <b>confirmed_surge</b>가 승계
-    ⑥ panic_bounce 재설계(-4.0% 투매 · 약세장 -5.0%/BID 75% · 손절 -1.05%) ⑦ 30m 추세 가드(3분 흐름 ≥ 0) ⑧ tape_sweep 재설계(800만↑·6배↑·1.2%/-0.8%/6분).<br>
-    <b>리플레이(같은 200청산)</b>: 거래 200→90건 · 통합 -5.78% → <b class="mono">-1.89%</b>(손실 폭 67% 감소). 수익으로 뒤집히지는 않았습니다 —
-    남은 손실의 정체가 비용이므로, v5.3은 '이기는 전략 찾기'가 아니라 <b>덜 지는 구조</b>로 설계했습니다.</div>
-    ${la.retired_initial?`<div style="margin-top:6px" class="neu">라이브 <b class="mono ${cls(la.live_ret_pct)}">${pct(la.live_ret_pct)}</b> ·
-      퇴출 3계좌 <b class="mono ${cls(la.retired_ret_pct)}">${pct(la.retired_ret_pct)}</b>(별도 보관) ·
-      전체 13계좌 <b class="mono ${cls(la.all_ret_pct)}">${pct(la.all_ret_pct)}</b></div>`:''}`;
+    <b style="color:#e6eefc">v5.3의 손실은 방향이 아니라 '기다림'과 '빈도'였습니다.</b>
+    라이브 v5.3이 돈 12-09 17:47 ~ 12-15 04:20 사이 계좌별 최근 20청산 = <b>200건</b>을 분해하면
+    <b class="down mono">-741,350원</b> · 승률 <b>29%</b> · 건당 <b class="down mono">-0.339%</b>입니다.
+    청산 사유별로는 <b>시간초과 124건(62%) -414,416원</b> · <b>손절 40건 -588,949원(손실의 79%)</b> ·
+    목표 14건 +168,387원 · 트레일링 22건 +93,628원. <b>지난밤 42건 -150,228원 중 33건(78.6%)이
+    12분 시간초과</b>였습니다.<br>
+    <b style="color:#e6eefc">시간초과의 실현 손익은 가격손익 평균 -0.15% · 비용 후 -0.29%.</b>
+    진입 후 10~12분 동안 추세가 없다는 뜻이고, 남는 것은 왕복 비용(0.10%)뿐입니다 —
+    <b>신호에 비용을 넘는 우위가 없다</b>는 v5.3의 결론이 200건에서 그대로 재확인됐습니다.
+    <div style="margin-top:6px"><b style="color:#e6eefc">계좌별 건당 손익</b> —
+    확인 급등 <b class="mono down">-0.083%</b> · 30m <b class="mono down">-0.079%</b> ·
+    박스 돌파 <b class="mono down">-0.117%</b> · 1,000만↑ -0.126% · 300만↑ -0.130% ·
+    BB 스퀴즈 -0.164% · 체결 스파이크 -0.283% · 눌림 재진입 -0.412% · 투매 반등 -0.450% ·
+    VWAP 돌파 <b class="mono down">-0.549%</b>.</div>
+    <div style="margin-top:6px"><b style="color:#e6eefc">규칙이 아니라 비용 구조가 손익을 갈랐습니다</b> —
+    왕복 0.14% 미만 <b class="mono">-0.184%</b>/건 vs 0.22~0.26% <b class="mono">-0.390%</b>/건(2.1배).
+    추격도 단조로 나빴습니다: 3분 변동 0.5% 미만 -0.199% vs 1.0~2.0% <b class="mono">-0.513%</b>.
+    매수우위 85% 이상(146건) -0.341% vs 80% 미만(40건) -0.171% — <b>과열된 호가 불균형을 사는 것이 가장 비쌌습니다</b>
+    (표본 40건이라 상한 규칙화는 보류하고 관찰로만 남겼습니다).</div>
+    <div style="margin-top:6px"><b style="color:#e6eefc">v5.4 조치</b> — ① 하위 <b>6계좌 퇴출</b>(투매 반등·1,000만↑·300만↑·VWAP 돌파·눌림 재진입·체결 스파이크)
+    ② 비용 상한 <b>0.15~0.20%</b> ③ 추격 상한 <b>+0.8%</b> ④ 목표 <b>0.6~1.1%</b> · 트레일링 발동 <b>0.40~0.65%</b>
+    ⑤ 보유 <b>8~10분</b> ⑥ 1일 <b>3회</b> · 일손실 <b>-1.0%</b> ⑦ <b>40% 고정 비중</b>(전액 베팅 폐지)
+    ⑧ <b>신규 전략 없음</b> — 로그에 양(+) 기대값 코호트가 없었습니다.<br>
+    <b style="color:#e6eefc">정직한 결론</b>: v5.4는 수익 구조가 아니라 <b>손실 속도를 늦춘 구조</b>입니다.
+    같은 200청산에 v5.4 게이트를 적용한 리플레이는 「📦 v5.3 아카이브」 탭에 있으며, 거래를 줄이고
+    비중을 낮춰 손실 폭을 더 줄이지만 <b>부호를 바꾸지는 못합니다</b>.</div>
+    ${la.retired_initial?`<div style="margin-top:6px" class="neu">라이브 4계좌 <b class="mono ${cls(la.live_ret_pct)}">${pct(la.live_ret_pct)}</b> ·
+      퇴출 9계좌 <b class="mono ${cls(la.retired_ret_pct)}">${pct(la.retired_ret_pct)}</b>(별도 보관) ·
+      전체 13계좌 <b class="mono ${cls(la.all_ret_pct)}">${pct(la.all_ret_pct)}</b>
+      (${won(la.all_equity)}원 / ${won(la.all_initial)}원)</div>`:''}`;
+}
+
+let v53ArchiveLoaded = false;
+async function loadV53Archive(){
+  if (v53ArchiveLoaded) return;
+  v53ArchiveLoaded = true;
+  try{
+    const r = await fetch('/api/v5-3-archive', {cache:'no-store'});
+    renderV53Archive(await r.json());
+  }catch(e){ console.warn(e); v53ArchiveLoaded = false; }
+}
+
+function renderV53Archive(a){
+  if (!a || !a.strategies || !a.strategies.length){
+    $('v53Period').textContent = '아카이브가 아직 없습니다 (v5.3 → v5.4 승계 시 생성) — 몇 초 뒤 다시 열어보세요.';
+    return;
+  }
+  $('v53Period').textContent = `v${a.version||'5.3'} · ${(a.period||{}).from||'—'} ~ ${(a.period||{}).to||'—'} · 아카이브 ${a.archived_at||'—'}`;
+  const lg = a.league || {}, rt = a.retired_totals || {};
+  const card = (k, v, s, c) => `<div class="card"><div class="k">${k}</div><div class="v mono" style="color:${c||'var(--txt)'}">${v}</div><div class="s">${s||''}</div></div>`;
+  $('v53Stats').innerHTML = [
+    card('v5.3 리그 최종', won(lg.final_equity) + '원', `${lg.trades||0}전 ${lg.wins||0}승 ${lg.losses||0}패 · 시드 ${won(lg.initial_capital)}원`, cls(lg.ret_pct)),
+    card('리그 수익률', pct(lg.ret_pct), `최대 낙폭 ${pct(lg.max_drawdown_pct)}`, cls(lg.ret_pct)),
+    card('퇴출 6계좌', won(rt.final_equity) + '원', `시드 ${won(rt.initial_capital)}원 · ${rt.trades||0}전`, cls(rt.ret_pct)),
+    card('퇴출 수익률', pct(rt.ret_pct), '라이브 수익률과 분리해 보존', cls(rt.ret_pct))
+  ].join('');
+  $('v53Note').innerHTML = esc(a.note || '') +
+    `<br><b>왜 6계좌인가</b> — 12-09 17:47~12-15 04:20 라이브 200청산에서 건당 손익이 나쁜 순서로
+     투매 반등(-0.450%) · 눌림 재진입(-0.412%) · 체결 스파이크(-0.283%) · VWAP 돌파(-0.549%,
+     시간초과 13건 -90,538원) · 1,000만↑(-0.126%, 379전 리그 최다) · 300만↑(-0.130%)를 퇴출했습니다.
+     넷은 손절이, 둘은 시간초과가 손실의 몸통이었습니다.` +
+    `<br><b>남은 4계좌</b> — 확인 급등(-0.083%) · 30m(-0.079%) · 박스 돌파(-0.117%) · BB 스퀴즈(-0.164%).
+     공통점은 <b>왕복 비용이 0.10~0.20%로 낮은 종목만 거래했다</b>는 것입니다.`;
+  const badge = d => d === 'retired' ? '<span class="pill p-sell">퇴출</span>'
+    : '<span class="pill p-legacy">유지·손질</span>';
+  $('v53Rows').innerHTML = a.strategies.map(s => `<tr style="cursor:default">
+      <td><b>${esc(s.name||s.label)}</b><div class="skey">${esc(s.key)}</div></td>
+      <td>${badge(s.decision)}</td>
+      <td class="mono" style="text-align:right">${won(s.final_equity)}</td>
+      <td class="mono ${cls(s.ret_pct)}" style="text-align:right;font-weight:800">${pct(s.ret_pct)}</td>
+      <td class="mono" style="text-align:right">${s.wins||0}승 ${s.losses||0}패<div class="small" style="font-size:9.5px">${s.win_rate_pct||0}%</div></td>
+      <td class="mono neu lib" style="text-align:right">${(s.recent_window||{}).time_exit_pct!=null?Math.round(s.recent_window.time_exit_pct)+'%':'—'}</td>
+      <td class="neu" style="font-size:10.5px;white-space:normal;max-width:460px;line-height:1.5">${esc(s.diagnosis||'')}</td>
+    </tr>`).join('');
+  const rows = [];
+  a.strategies.filter(s => s.decision === 'retired').forEach(s => {
+    ((s.recent_window||{}).sells || []).slice().reverse().forEach(t => {
+      rows.push(`<tr style="cursor:default">
+        <td><span class="pill p-sell">${esc(s.label)}</span></td>
+        <td><b>${esc(t.name||'')}</b> <span class="neu mono" style="font-size:9.5px">${esc(t.market||'')}</span></td>
+        <td class="mono neu" style="font-size:10px;text-align:right">${esc((t.exit_time||'').slice(5,16))}</td>
+        <td class="mono" style="text-align:right">${(t.hold_min||0).toFixed ? (t.hold_min||0).toFixed(1) : t.hold_min}분</td>
+        <td class="mono ${cls(t.gain_pct)}" style="text-align:right">${t.gain_pct!=null?pct(t.gain_pct):'—'}</td>
+        <td class="mono ${cls(t.pnl_krw)}" style="text-align:right">${t.pnl_krw!=null?won(t.pnl_krw):'—'}</td>
+        <td class="neu" style="font-size:10px">${esc(t.exit_kind||'')}</td>
+      </tr>`);
+    });
+  });
+  $('v53Trades').innerHTML = rows.join('') || `<tr><td colspan="7" class="neu" style="padding:14px">기록 없음</td></tr>`;
 }
 
 let v4ArchiveLoaded = false;
@@ -710,7 +814,7 @@ function renderDetail(d){
     panel.innerHTML = `<div class="detail">
       <div class="dhead">
         <div>
-          <div class="dname">10전략 통합</div>
+          <div class="dname">4전략 통합</div>
           <div class="dsub">전략 카드나 순위표 행을 누르면 그 전략의 포지션·규칙·매매내역이 여기에 표시됩니다.</div>
         </div>
         <div style="text-align:right"><div class="dret mono ${cls(a.ret_pct)}">${pct(a.ret_pct)}</div>
@@ -722,7 +826,7 @@ function renderDetail(d){
         <div class="kv"><div class="k">가동 전략</div><div class="v mono">${board.length}/10</div></div>
         <div class="kv"><div class="k">현재 보유</div><div class="v mono">${a.active_positions||0}계좌</div></div>
       </div>
-      <div class="small" style="margin-top:9px">전략별 진입·청산 규칙은 아래 「10전략 규칙표」에서 한눈에 비교할 수 있습니다.</div>
+      <div class="small" style="margin-top:9px">전략별 진입·청산 규칙은 아래 「4전략 규칙표」에서 한눈에 비교할 수 있습니다.</div>
     </div>`;
     return;
   }
@@ -853,7 +957,7 @@ function renderRules(d){
 function renderTrades(d){
   const all = (d.recent_trades||[]).slice().reverse();
   const filtered = selKey === 'all' ? all : all.filter(t => t.strategy === selKey);
-  $('tradeFilterLabel').textContent = selKey === 'all' ? '— 10전략 통합' : '— ' + (((d.strategy_meta||{})[selKey]||{}).name || selKey);
+  $('tradeFilterLabel').textContent = selKey === 'all' ? '— 4전략 통합' : '— ' + (((d.strategy_meta||{})[selKey]||{}).name || selKey);
   $('tradeBody').innerHTML = filtered.length ? filtered.map(t => {
     const isBuy = t.type === 'BUY';
     const legacy = ['3m','10m','30m'].includes(t.strategy);
@@ -869,7 +973,7 @@ function renderTrades(d){
       <td class="mono ${cls(t.pnl_krw)}" style="text-align:right">${t.pnl_krw!=null?won(t.pnl_krw):'—'}</td>
       <td class="neu" style="font-size:10px;white-space:normal;max-width:250px">${esc(t.reason||'')}</td>
     </tr>`;
-  }).join('') : `<tr><td colspan="10" class="neu" style="padding:14px">${selKey==='all' ? '10전략 × 200만 원으로 리그를 시작했습니다 (승계 3계좌 기록 포함)' : '이 전략은 아직 체결 기록이 없습니다'}</td></tr>`;
+  }).join('') : `<tr><td colspan="10" class="neu" style="padding:14px">${selKey==='all' ? 'v5.4 리그는 4계좌(각 200만 원)로 이어서 기록합니다 — 퇴출 6계좌는 v5.3 아카이브에 보존' : '이 전략은 아직 체결 기록이 없습니다'}</td></tr>`;
 }
 
 function renderStatus(d){

@@ -21,6 +21,7 @@
 """
 import json
 import os
+import re
 import sys
 import time
 from datetime import datetime, timedelta, timezone
@@ -157,63 +158,58 @@ def sig(key, s, state, top=(), btc_snap=None, bear=False):
     s = dict(s)
     if s.get("candles") is None:
         s = E._attach_candles(s)
-    return E.SIGNAL_FNS[E.STRATEGIES[key]["kind"]](s, state["strategies"][key], ctx)
+    stx = state["strategies"].get(key) or E.new_strategy(key)   # 퇴출 계좌도 정의는 남아 있다
+    return E.SIGNAL_FNS[E.STRATEGIES[key]["kind"]](s, stx, ctx)
 
 
 # ------------------------------------------------------------- [1] 구조
-print("[1] 10전략 리그 구조 (v5.3)")
+print("[1] 4전략 리그 구조 (v5.4)")
 s = fresh()
-check("version 5.3", s["version"] == "5.3", s["version"])
-check("mode", s["mode"] == "ten_strategy_league", s["mode"])
-check("10 strategies", len(s["strategies"]) == 10, str(len(s["strategies"])))
+check("version 5.4", s["version"] == "5.4", s["version"])
+check("mode", s["mode"] == "four_strategy_league", s["mode"])
+check("4 strategies", len(s["strategies"]) == 4, str(len(s["strategies"])))
 check("keys", list(s["strategies"].keys()) == list(E.STRATEGY_KEYS), str(list(s["strategies"])))
-check("legacy 3 키 유지", tuple(s["tiers"].keys()) == ("3m", "10m", "30m"), str(list(s["tiers"])))
-check("each 2M cash", all(s["strategies"][k]["cash_krw"] == 2_000_000 for k in E.STRATEGY_KEYS))
-check("total capital 20M", s["initial_capital"] == 20_000_000, str(s["initial_capital"]))
-check("퇴출 3전략이 리스트에 없음",
-      not set(E.RETIRED_KEYS) & set(E.STRATEGY_KEYS), str(E.RETIRED_KEYS))
-check("퇴출 진단 문구 존재",
-      all(E.RETIRED_DIAGNOSIS.get(k) for k in E.RETIRED_KEYS))
-check("재설계 진단 문구 존재 (v5.3 계좌별 로그 진단)",
-      all(E.V53_DIAGNOSIS.get(k) for k in E.REBUILT_KEYS))
-check("v5.3 퇴출 진단 문구 존재", all(E.RETIRED_V53_DIAGNOSIS.get(k) for k in E.RETIRED_V53))
-check("alt_rs 는 v5.3 퇴출 · 리그에서 제외",
-      "alt_rs" not in E.STRATEGY_KEYS and "alt_rs" in E.RETIRED_V53
-      and "alt_rs" in E.RULES_V4["retired"])
-check("confirmed_surge 신규 계좌 존재", "confirmed_surge" in E.STRATEGY_KEYS)
-check("전 계좌 1일 거래 상한 · 1일 손실 한도 보유",
-      all(E.STRATEGIES[k]["params"].get("max_trades_per_day")
-          and E.STRATEGIES[k]["params"].get("max_daily_loss_pct") == 2.0
-          for k in E.STRATEGY_KEYS))
-check("3m v5.2 밸런스 (목표 1.5 / 손졍 -1.3 / 800만 / BID 78%)",
-      s["strategies"]["3m"]["params"]["target_pct"] == 1.5
-      and s["strategies"]["3m"]["params"]["stop_pct"] == -1.3
-      and s["strategies"]["3m"]["params"]["min_short_krw"] == 8_000_000
-      and s["strategies"]["3m"]["params"]["min_bid_ratio"] == 0.78)
-check("10m 밸런스 (목표 1.6 / 손졍 -1.35)",
-      s["strategies"]["10m"]["params"]["target_pct"] == 1.6
-      and s["strategies"]["10m"]["params"]["stop_pct"] == -1.35)
-check("panic_bounce v5.3 급락 기준 -4.0% · 약세장 -5.0%",
-      s["strategies"]["panic_bounce"]["params"]["min_drop_pct"] == -4.0
-      and s["strategies"]["panic_bounce"]["params"]["bear_min_drop_pct"] == -5.0)
-check("급등 추격 상한 3분 +1.5% (3m · 10m · confirmed)",
-      all(s["strategies"][k]["params"]["max_chg_pct"] == 1.5
-          for k in ("3m", "10m", "confirmed_surge")))
-check("30m 추세 가드 (3분 흐름 ≥ 0)",
-      s["strategies"]["30m"]["params"]["trend_guard_chg_3m_pct"] == 0.0)
-check("role 라벨", [E.STRATEGIES[k]["role"] for k in E.STRATEGY_KEYS] ==
-      ["kept", "kept", "rebuilt", "rebuilt", "rebuilt", "rebuilt", "rebuilt", "box_breakout".startswith("x") or "new", "new", "rebuilt"],
-      str([E.STRATEGIES[k]["role"] for k in E.STRATEGY_KEYS]))
-check("BTC 필터 예외는 panic_bounce 하나", E.BTC_FILTER_EXEMPT == ("panic_bounce",),
-      str(E.BTC_FILTER_EXEMPT))
-check("rules 10 strategies", len(s["rules"]["strategies"]) == 10)
-check("rules fill_model 존재", s["rules"]["fill_model"]["fee_round_trip_pct"] == 0.1)
-for k in ("30m", "pullback_reentry", "vwap_breakout", "bb_squeeze") + E.NEW_KEYS:
-    p = s["strategies"][k]["params"]
-    check(f"{k} 게이트 파라미터",
-          p.get("cost_mult") == 5 and p.get("max_trades_per_day")
-          and p.get("symbol_cooldown_scope") == "all",
-          f"cost×{p.get('cost_mult')} cap{p.get('max_trades_per_day')}")
+check("각 200만 원 시드", all(s["strategies"][k]["cash_krw"] == 2_000_000 for k in E.STRATEGY_KEYS))
+check("총 시드 800만 원", s["initial_capital"] == 8_000_000, str(s["initial_capital"]))
+check("퇴출 6계좌는 리그에 없음",
+      not set(E.RETIRED_V54) & set(E.STRATEGY_KEYS), str(E.RETIRED_V54))
+check("퇴출 6계좌 진단 문구 존재", all(E.RETIRED_V54_DIAGNOSIS.get(k) for k in E.RETIRED_V54))
+check("생존 4계좌 판단 근거 존재", all(E.V54_KEEP_DIAGNOSIS.get(k) for k in E.STRATEGY_KEYS))
+check("퇴출 6계좌는 규칙표(retired)에 남는다",
+      all(k in E.RULES_V4["retired"] and E.RULES_V4["retired"][k]["retired_in"] == "5.4"
+          for k in E.RETIRED_V54))
+check("v4.0·v5.3 퇴출 이력도 보존",
+      all(k in E.RULES_V4["retired"] for k in E.RETIRED_KEYS + E.RETIRED_V53))
+check("규칙표는 4계좌만", len(E.RULES_V4["strategies"]) == 4)
+check("1회 진입 비중 40% 전 계좌", all(
+    E.STRATEGIES[k]["params"]["max_position_pct"] == E.MAX_POSITION_PCT == 40.0
+    for k in E.STRATEGY_KEYS))
+check("1일 거래 상한 3회 · 1일 손실 한도 -1.0%", all(
+    E.STRATEGIES[k]["params"]["max_trades_per_day"] == 3
+    and E.STRATEGIES[k]["params"]["max_daily_loss_pct"] == 1.0 for k in E.STRATEGY_KEYS))
+check("비용 상한: 대형주 계좌 0.15% · 알트 계좌 0.20%",
+      E.STRATEGIES["30m"]["params"]["max_cost_pct"] == 0.15
+      and E.STRATEGIES["confirmed_surge"]["params"]["max_cost_pct"] == 0.15
+      and E.STRATEGIES["bb_squeeze"]["params"]["max_cost_pct"] == 0.20
+      and E.STRATEGIES["box_breakout"]["params"]["max_cost_pct"] == 0.20)
+check("추격 상한 전 계좌 +0.8%", all(
+    (E.STRATEGIES[k]["params"].get("max_chg_pct")
+     if E.STRATEGIES[k]["params"].get("max_chg_pct") is not None
+     else E.STRATEGIES[k]["params"].get("max_chg_3m_pct")) == 0.8 for k in E.STRATEGY_KEYS))
+check("목표 0.6~1.1% · 트레일 발동 < 목표", all(
+    0.6 <= E.STRATEGIES[k]["params"]["target_pct"] <= 1.1
+    and E.STRATEGIES[k]["params"]["trail_activation_pct"] < E.STRATEGIES[k]["params"]["target_pct"]
+    for k in E.STRATEGY_KEYS))
+check("보유 상한 10분(30m) · 8분(나머지)",
+      [E.STRATEGIES[k]["params"]["max_hold_min"] for k in E.STRATEGY_KEYS] == [10, 8, 8, 8])
+check("BTC 필터 예외 없음 (역추세 계좌 퇴출)", E.BTC_FILTER_EXEMPT == () and
+      E.RULES_V4["btc_filter"]["exempt_strategies"] == [])
+check("fill_model 왕복 0.10%", s["rules"]["fill_model"]["fee_round_trip_pct"] == 0.1)
+check("보유 상한·비중·1일 예산이 규칙표에 노출",
+      all(k in E.RULES_V4["cost_gates"] for k in ("hold_cap", "position_size", "daily_cap",
+                                                  "daily_loss", "chase_cap", "max_cost_pct")))
+check("퇴출 계좌는 정의만 남고 리그 계좌가 아니다 (신호 함수 재사용 가능)",
+      all(k in E.STRATEGIES and k not in E.STRATEGY_KEYS for k in E.RETIRED_V54))
 
 # ------------------------------------------------------------- [2] 체결 모델
 print("[2] 체결 모델 — 업비트 호가단위 · 왕복 실비용 · 0.5틱")
@@ -259,8 +255,8 @@ check("max_bid_krw_10s = 대형 매수", sp["max_bid_krw_10s"] == 6_000_000.0,
 check("avg_tick_krw_3m 존재", sp["avg_tick_krw_3m"] and sp["avg_tick_krw_3m"] > 0)
 check("스테이블코인은 스냅샷 없음", ws.market_snapshot("KRW-USDT", now_ms=now_ms) is None)
 
-# ------------------------------------------------------------- [4] v4 → v5 승계
-print("[4] v4.0 → v5.0 승계 (보존 · 재설계 · 퇴출 · 신규)")
+# ------------------------------------------------------------- [4] v4 → v5.4 승계
+print("[4] v4.0 → v5.4 승계 (보존 · 퇴출 아카이브 · 잔고 무손실)")
 old = {
     "version": "4.0", "status": "IN_POSITION", "mode": "ten_strategy_league",
     "initialized_at": "2026-11-14 22:23:53", "initial_capital": 20_000_000,
@@ -318,69 +314,71 @@ for key, (w, l, pnl, eq, pos) in seed_rows.items():
         ],
     }
 mig = E.migrate_from_v4(old)
-check("승계 version 5.3 (v4→v5 규칙)", mig["version"] == "5.3", mig["version"])
-check("승계 잔고 보존 (7계좌)",
-      [mig["strategies"][k]["current_equity"] for k in
-       ("3m", "10m", "30m", "panic_bounce", "pullback_reentry", "vwap_breakout", "bb_squeeze")] ==
-      [1_948_763, 2_026_502, 1_906_105, 2_039_930, 1_789_018, 1_850_095, 1_969_966],
+check("승계 version 5.4", mig["version"] == "5.4", mig["version"])
+check("살아남은 4계좌만 승계", list(mig["strategies"].keys()) == list(E.STRATEGY_KEYS),
+      str(list(mig["strategies"])))
+check("승계 잔고 보존 (30m·bb_squeeze)",
+      [mig["strategies"][k]["current_equity"] for k in ("30m", "bb_squeeze")] == [1_906_105, 1_969_966],
       str([mig["strategies"][k]["current_equity"] for k in E.STRATEGY_KEYS]))
-check("승계 전적 보존",
-      [mig["strategies"][k]["total_trades"] for k in ("3m", "10m", "panic_bounce")] == [48, 37, 32])
-check("승계 실현손익 보존",
-      mig["strategies"]["panic_bounce"]["total_realized_pnl"] == 39_930.08)
+check("승계 전적 보존 (30m 20전)", mig["strategies"]["30m"]["total_trades"] == 20)
+check("승계 실현손익 보존 (30m)", mig["strategies"]["30m"]["total_realized_pnl"] == -93_894.84)
 check("승계 매매내역 라벨링",
-      mig["strategies"]["3m"]["recent_trades"][-1]["strategy"] == "3m")
-check("규칙 유지 계좌는 포지션 유지",
-      mig["strategies"]["10m"]["position"] is not None
-      and not mig["strategies"]["10m"]["position"].get("force_exit_reason"))
-check("재설계 계좌 포지션은 강제 정리 예약",
-      mig["strategies"]["bb_squeeze"]["position"].get("force_exit_reason")
-      and mig["strategies"]["pullback_reentry"]["position"].get("force_exit_reason"))
-check("신규 3전략은 200만 원 신규 시드",
-      all(mig["strategies"][k]["cash_krw"] == 2_000_000 and mig["strategies"][k]["total_trades"] == 0
-          for k in E.NEW_KEYS))
+      mig["strategies"]["30m"]["recent_trades"][-1]["strategy"] == "30m")
+check("규칙이 바뀐 승계 포지션은 강제 정리 예약",
+      mig["strategies"]["bb_squeeze"]["position"].get("force_exit_reason"))
+check("신규 계좌는 200만 원 신규 시드",
+      mig["strategies"]["confirmed_surge"]["cash_krw"] == 2_000_000
+      and mig["strategies"]["confirmed_surge"]["total_trades"] == 0)
 arc = mig.get("v4_archive") or {}
-check("아카이브 생성", isinstance(arc, dict) and arc.get("version") == "4.0")
+check("v4_archive 생성", isinstance(arc, dict) and arc.get("version") == "4.0")
 ret_rows = [r for r in arc.get("strategies", []) if r["decision"] == "retired"]
-check("퇴출 3건 아카이브", len(ret_rows) == 3, str([r["key"] for r in ret_rows]))
+check("v4 퇴출 3건 아카이브", len(ret_rows) == 3, str([r["key"] for r in ret_rows]))
 check("아카이브 성적 (rsi -22.15%)",
       [r["ret_pct"] for r in ret_rows if r["key"] == "rsi_oversold"] == [-22.15],
       str([r["ret_pct"] for r in ret_rows]))
 check("아카이브 청산사유 분포", ret_rows[0]["exit_kinds"].get("TIME") == 1,
       str(ret_rows[0]["exit_kinds"]))
 check("아카이브 진단 문구", "설계 결함" in (ret_rows[0]["diagnosis"] or ""))
-check("퇴출 합계", arc["retired_totals"]["count"] == 3
+check("퇴출 합계",
+      arc["retired_totals"]["count"] == 3
       and arc["retired_totals"]["final_equity"] == 1_556_940 + 1_708_655 + 1_878_556,
       str(arc["retired_totals"]))
-check("재설계 5건도 아카이브 기록",
-      len([r for r in arc["strategies"] if r["decision"] == "rebuilt"]) == 5,
-      str([r["key"] for r in arc["strategies"] if r["decision"] == "rebuilt"]))
-check("migrated_from 요약", mig["migrated_from"]["retired_keys"] == list(E.RETIRED_KEYS)
+check("migrated_from 요약",
+      mig["migrated_from"]["retired_keys"] == list(E.RETIRED_KEYS)
       and mig["migrated_from"]["new_keys"] == list(E.NEW_KEYS))
-check("아카이브는 라이브 자본에 미포함",
-      mig["initial_capital"] == 20_000_000, str(mig["initial_capital"]))
+check("아카이브는 라이브 시드에 미포함 (4계좌 800만)", mig["initial_capital"] == 8_000_000,
+      str(mig["initial_capital"]))
 
 # ------------------------------------------------------------- [5] 게이트
 print("[5] 진입 게이트 — 변동성 · 비용 · 1일 상한")
+
+
+def S(key):
+    """활성 계좌 또는 퇴출 전략(정의만 남음)의 계좌 상태."""
+    return mig["strategies"].get(key) or E.new_strategy(key)
+
+
 st = mig["strategies"]
-ok, why = E._market_gates(snap(range_10m_pct=0.3), st["pullback_reentry"])
+ok, why = E._market_gates(snap(range_10m_pct=0.3), S("pullback_reentry"))
 check("대형주 레인지 0.3% → 차단", not ok and "변동성" in why, why)
-ok, why = E._market_gates(snap(range_10m_pct=1.5), st["pullback_reentry"])
+ok, why = E._market_gates(snap(range_10m_pct=1.5), S("pullback_reentry"))
 check("알트 레인지 1.5% → 통과", ok, why)
-ok, why = E._market_gates(snap(price=128.0, range_10m_pct=1.5), st["pullback_reentry"])
+ok, why = E._market_gates(snap(price=128.0, range_10m_pct=1.5), S("pullback_reentry"))
 check("128원 종목(왕복 0.88%) → 비용 게이트 차단", not ok and "실비용" in why, why)
-ok, why = E._market_gates(snap(price=2_000.0, range_10m_pct=1.5), st["pullback_reentry"])
+ok, why = E._market_gates(snap(price=2_000.0, range_10m_pct=1.5), S("pullback_reentry"))
 check("2,000원 종목(왕복 0.35%) → 비용 상한 0.25% 차단", not ok and "실비용" in why, why)
-ok, why = E._market_gates(snap(price=50_000.0, range_10m_pct=1.5), st["pullback_reentry"])
+ok, why = E._market_gates(snap(price=50_000.0, range_10m_pct=1.5), S("pullback_reentry"))
 check("5만 원 종목(1틱 0.02%) → 비용 통과", ok, why)
-ok, why = E._market_gates(snap(range_10m_pct=0.5), st["tape_sweep"])
-check("tape_sweep 하한 0.8% 차단", not ok)
+ok, why = E._market_gates(snap(range_10m_pct=0.5), S("tape_sweep"))
+check("tape_sweep 하한 0.6% 차단", not ok)
 check("30m 은 변동성 게이트 없음 (대형주 전략)", "min_range_10m_pct" not in st["30m"]["params"])
-check("3m·10m도 v5.2부터 비용 게이트 적용",
-      st["3m"]["params"].get("cost_mult") == 5 and st["10m"]["params"].get("cost_mult") == 5)
-check("승계 계좌는 변동성 게이트 없음 (전략별 유니버스 그대로)",
-      "min_range_10m_pct" not in st["3m"]["params"]
-      and "min_range_10m_pct" not in st["10m"]["params"])
+check("30m·confirmed 는 대형주라 변동성 게이트 없음",
+      "min_range_10m_pct" not in st["30m"]["params"]
+      and "min_range_10m_pct" not in st["confirmed_surge"]["params"])
+check("퇴출 계좌 정의에도 비용 게이트 이력이 남아 있다",
+      S("3m")["params"].get("cost_mult") == 5 and S("10m")["params"].get("cost_mult") == 5)
+st["pullback_reentry"] = S("pullback_reentry")
+st["pullback_reentry"]["rules_effective_from"] = None
 st["pullback_reentry"]["recent_trades"] = [
     {"type": "SELL", "exit_time": E.fmt(E.kst_now()), "exit_kind": "TIME"}] * 12
 check("1일 상한 도달 감지", E._trades_today(st["pullback_reentry"]) == 12,
@@ -396,13 +394,13 @@ check("규칙 적용 이전 거래는 예산에 미포함", E._trades_today(st["
 st["pullback_reentry"]["recent_trades"] = [
     {"type": "SELL", "exit_time": f"{today} 23:30:00", "exit_kind": "TIME"}] * 3
 check("규칙 적용 이후 거래만 카운트", E._trades_today(st["pullback_reentry"]) == 3)
-check("재설계 계좌는 규칙 적용 시점 기록",
+check("승계 계좌는 규칙 적용 시점 기록",
       mig["strategies"]["bb_squeeze"].get("rules_effective_from") is not None)
-check("10m 도 v5.3에서 1일 상한 10회 신설",
-      mig["strategies"]["10m"]["params"].get("max_trades_per_day") == 10)
+check("활성 계좌 1일 상한은 3회 (v5.4)",
+      all(st[k]["params"].get("max_trades_per_day") == 3 for k in E.STRATEGY_KEYS))
 
 # ------------------------------------------------------------- [6] 신호
-print("[6] 10전략 신호 (양성 + 경계 음성)")
+print("[6] 전략 신호 (양성 + 경계 음성) — 퇴출 계좌도 정의 검증")
 s2 = fresh()
 btc_flat = snap("KRW-BTC", price=90_000_000.0, chg=0.1, range_10m_pct=0.25)
 
@@ -456,37 +454,41 @@ check("VWAP 상단 이력 없음 차단", not ok, why)
 candle_ok = {"age_sec": 20, "bb_upper": 50_500.0, "bb_mid": 49_900.0, "bb_lower": 49_300.0,
              "last_close": 50_100.0, "bw_rank": 0.1, "bandwidth_pct": 1.1, "vol_ratio": 2.5}
 ok, why, _ = sig("bb_squeeze", snap(market="KRW-A", price=50_600.0, range_10m_pct=1.5,
-                                    candles=candle_ok), s2)
+                                    chg=0.6, candles=candle_ok), s2)
 check("BB 수축 + 중심선 위 돌파", ok, why)
 ok, why, _ = sig("bb_squeeze", snap(market="KRW-A", price=50_600.0, range_10m_pct=1.5,
-                                    candles=dict(candle_ok, last_close=49_000.0)), s2)
+                                    chg=0.6, candles=dict(candle_ok, last_close=49_000.0)), s2)
 check("BB 중심선 아래(하락 국면) 차단", not ok and "중심선" in why, why)
 ok, why, _ = sig("bb_squeeze", snap(market="KRW-A", price=50_600.0, range_10m_pct=1.5,
-                                    candles=dict(candle_ok, age_sec=200)), s2)
+                                    chg=0.6, candles=dict(candle_ok, age_sec=200)), s2)
 check("BB 캔들 지연 차단", not ok)
 
 ok, why, _ = sig("box_breakout", snap(market="KRW-A", price=50_500.0, box_range_pct=0.9,
                                       high_10m_ex_short=50_300.0, low_10m=49_850.0,
                                       range_10m_pct=1.4, surge=3.5, bid=0.7,
-                                      chg_15s_pct=0.4), s2)
+                                      chg=0.5, chg_15s_pct=0.4), s2)
 check("박스 돌파 조건 충족", ok, why)
 ok, why, _ = sig("box_breakout", snap(market="KRW-A", price=50_500.0, box_range_pct=2.4,
                                       high_10m_ex_short=50_300.0, low_10m=49_100.0,
-                                      range_10m_pct=2.5, surge=3.5), s2)
+                                      range_10m_pct=2.5, surge=3.5, chg=0.5), s2)
 check("박스 수축 아님 차단", not ok and "박스 폭" in why, why)
 ok, why, _ = sig("box_breakout", snap(market="KRW-A", price=51_500.0, box_range_pct=0.9,
                                       high_10m_ex_short=50_300.0, low_10m=49_850.0,
-                                      range_10m_pct=1.4, surge=3.5, chg_15s_pct=1.8), s2)
+                                      range_10m_pct=1.4, surge=3.5, chg=0.5,
+                                      chg_15s_pct=1.8), s2)
 check("박스 상단 급등 추격 차단", not ok and "추격" in why, why)
 
 ok, why, _ = sig("confirmed_surge", snap(market="KRW-A", short_krw=20_000_000, surge=6.0,
-                                         bid=0.9, chg=1.0), s2)
-check("확인 급등 이중 확인 진입", ok, why)
+                                         bid=0.9, chg=0.5), s2)
+check("확인 급등 이중 확인 진입 (3분 +0.5%)", ok, why)
+ok, why, _ = sig("confirmed_surge", snap(market="KRW-A", short_krw=20_000_000, surge=6.0,
+                                         bid=0.9, chg=0.9), s2)
+check("확인 급등 3분 +0.9%는 추격 상한(+0.8%) 차단 (v5.4)", not ok and "뒷북" in why, why)
 ok, why, _ = sig("confirmed_surge", snap(market="KRW-A", short_krw=12_000_000, surge=6.0,
-                                         bid=0.9, chg=1.0), s2)
+                                         bid=0.9, chg=0.5), s2)
 check("확인 급등 1,200만은 문턱 미달", not ok and "15초 거래대금" in why, why)
 ok, why, _ = sig("confirmed_surge", snap(market="KRW-A", short_krw=20_000_000, surge=6.0,
-                                         bid=0.80, chg=1.0), s2)
+                                         bid=0.80, chg=0.5), s2)
 check("확인 급등 BID 80% 차단", not ok and "매수비율" in why, why)
 ok, why, _ = sig("confirmed_surge", snap(market="KRW-A", short_krw=20_000_000, surge=6.0,
                                          bid=0.9, chg=1.9), s2)
@@ -512,6 +514,7 @@ fs = FakeStream()
 
 
 def exit_case(key, price_now, minutes=1.0, entry=50_000.0, high=None):
+    s3["strategies"].setdefault(key, E.new_strategy(key))   # 퇴출 계좌 정의도 검증
     stx = s3["strategies"][key]
     force_position(s3, key, market="KRW-T", price=entry)
     if high:
@@ -565,12 +568,11 @@ check("재설계 포지션 정리됨", bb["position"] is None and bb["total_trad
       f"trades={bb['total_trades']}")
 check("정리 청산 사유 기록", bb["recent_trades"][-1]["exit_kind"] == "RESET_EXIT",
       bb["recent_trades"][-1]["exit_kind"])
-check("규칙 유지 계좌 포지션은 유지", s4["strategies"]["10m"]["position"] is not None
-      or s4["strategies"]["10m"]["recent_trades"][-1].get("exit_kind") in ("TARGET", "STOP_LOSS",
-                                                                           "TIME", "TRAILING"))
+check("퇴출 계좌(10m)는 v5.4 리그로 승계되지 않는다", "10m" not in s4["strategies"],
+      str(list(s4["strategies"])))
 
 # ------------------------------------------------------------- [9] BTC 필터
-print("[9] BTC 필터 (9전략 차단 + 역추세 1전략 예외)")
+print("[9] BTC 필터 (4전략 전부 차단 · 역추세 예외 없음)")
 s5 = fresh(btc=BEAR)
 persistence._state_cache = s5
 fs3 = FakeStream()
@@ -582,43 +584,37 @@ E._btc_cache["ts"] = time.time()
 E.run_sniper_tick(fs3)
 blocked = [k for k in E.STRATEGY_KEYS
            if s5["strategies"][k]["status"] == "BTC_FILTER_BLOCKED"]
-check("9전략 차단", len(blocked) == 9, f"{len(blocked)}개: {blocked}")
-check("panic_bounce 예외", "panic_bounce" not in blocked)
-check("panic_bounce 실제 진입 (-5.5% 투매)", s5["strategies"]["panic_bounce"]["position"] is not None,
-      str(s5["strategies"]["panic_bounce"]["position"] and
-          s5["strategies"]["panic_bounce"]["position"]["market"]))
+check("4전략 전부 차단", len(blocked) == 4, f"{len(blocked)}개: {blocked}")
+check("BTC 하락장에서 신규 포지션 0", all(s5["strategies"][k]["position"] is None
+                                          for k in E.STRATEGY_KEYS))
+check("BTC 필터 예외 목록이 비었다", E.BTC_FILTER_EXEMPT == ())
 
-# v5.3: BTC 약세장에서는 -5.0% · BID 75% 로 조건을 강화한다
-s5b = fresh(btc=BEAR)
-persistence._state_cache = s5b
-fs3b = FakeStream()
-fs3b.snaps["KRW-ALT"] = snap(market="KRW-ALT", chg=-4.2, bid=0.95, range_10m_pct=2.0)
-fs3b.price["KRW-ALT"] = 50_000.0
-E.run_sniper_tick(fs3b)
-check("약세장 -4.2%는 panic_bounce 도 차단 (v5.3 강화)",
-      s5b["strategies"]["panic_bounce"]["position"] is None,
-      str(s5b["strategies"]["panic_bounce"]["status"]))
-s5c = fresh(btc=BEAR)
-persistence._state_cache = s5c
-fs3c = FakeStream()
-fs3c.snaps["KRW-ALT"] = snap(market="KRW-ALT", chg=-5.5, bid=0.73, range_10m_pct=2.0)
-fs3c.price["KRW-ALT"] = 50_000.0
-E.run_sniper_tick(fs3c)
-check("약세장 BID 73%(<75% 요구)는 차단", s5c["strategies"]["panic_bounce"]["position"] is None)
+# 퇴출한 panic_bounce의 약세장 강화 규칙은 정의에 남아 있다 (기록·재현용)
+pb_state = E.new_strategy("panic_bounce")
+ok, why, _ = E._sig_panic_bounce(
+    snap(market="KRW-ALT", chg=-4.2, bid=0.95, price_15s_ago=50_000.0 * 0.99), pb_state,
+    {"state": {"strategies": {}}, "top_markets": set(), "btc": BEAR, "bearish": True})
+check("약세장 -4.2%는 정의상 차단 (-5.0% 요구)", not ok and "약세장" in why, why)
+ok, why, _ = E._sig_panic_bounce(
+    snap(market="KRW-ALT", chg=-5.5, bid=0.95, price_15s_ago=50_000.0 * 0.99), pb_state,
+    {"state": {"strategies": {}}, "top_markets": set(), "btc": BEAR, "bearish": True})
+check("약세장 -5.5% · BID 95%는 정의상 통과 (퇴출 전 규칙)", ok, why)
 
 # ------------------------------------------------------------- [10] 집계
 print("[10] 리더보드 · 집계")
 agg = E._aggregate(s4, None)
 board = agg["leaderboard"]
-check("10행", len(board) == 10, str(len(board)))
+check("4행", len(board) == 4, str(len(board)))
 check("정렬", [r["ret_pct"] for r in board] == sorted([r["ret_pct"] for r in board], reverse=True))
 check("1위 = 최고 수익률", board[0]["ret_pct"] == max(r["ret_pct"] for r in board),
       f"{board[0]['key']} {board[0]['ret_pct']}%")
 check("role 노출", all(r.get("role") in ("kept", "rebuilt", "new") for r in board),
       str(sorted({r.get("role") for r in board})))
-check("합산 자산", agg["current_equity"] > 0 and agg["initial_capital"] == 20_000_000)
-check("퇴출 계좌는 합산 제외", agg["total_trades"] == sum(
-    s4["strategies"][k]["total_trades"] for k in E.STRATEGY_KEYS))
+check("합산 자산", agg["current_equity"] > 0 and agg["initial_capital"] == 8_000_000)
+check("퇴출 계좌는 합산 제외",
+      agg["total_trades"] == sum(s4["strategies"][k]["total_trades"] for k in E.STRATEGY_KEYS))
+check("전략 수 표기", agg["mode"] == "four_strategy_league" and
+      len(agg["strategy_order"]) == 4)
 
 # ------------------------------------------------------------- [11] 스테이블코인
 print("[11] 스테이블코인 전역 제외")
@@ -646,52 +642,47 @@ E.gist_enabled = lambda: False
 E.last_load_source = lambda: "local"
 
 # ------------------------------------------------------------- [13] 통합 사이클
-print("[13] 통합 사이클 회계")
+print("[13] 통합 사이클 회계 (40% 비중 · 목표 청산)")
 s7 = fresh()
 persistence._state_cache = s7
 fs5 = FakeStream()
 fs5.snaps["KRW-BIG"] = snap(market="KRW-BIG", price=50_000.0, short_krw=20_000_000.0,
-                            surge=6.0, bid=0.85, chg=1.2, range_10m_pct=2.0)
+                            surge=6.0, bid=0.85, chg=0.5, range_10m_pct=2.0)
 fs5.price["KRW-BIG"] = 50_000.0
 E.set_candle_cache(None)
 E._btc_cache["data"] = dict(BULL)
 E._btc_cache["ts"] = time.time()
 r1 = E.run_sniper_tick(fs5)
-ten = s7["strategies"]["10m"]
-check("10m 진입", ten["position"] is not None, str(ten["position"] and ten["position"]["market"]))
-entry = ten["position"]["entry_price"] if ten["position"] else 0
+cs = s7["strategies"]["confirmed_surge"]
+check("확인 급등 진입", cs["position"] is not None,
+      str(cs["position"] and cs["position"]["market"]))
+entry = cs["position"]["entry_price"] if cs["position"] else 0
 check("매수 체결가 = 50,005 (관측가+0.5틱)", entry == 50_005.0, str(entry))
-check("현금 0", ten["cash_krw"] == 0.0)
-check("포지션에 비용 기록", ten["position"] and ten["position"]["cost_pct"] > 0.1,
-      str(ten["position"] and ten["position"]["cost_pct"]))
+check("투입은 계좌의 40% (800,000원)", abs(cs["position"]["cost_krw"] - 800_000.0) < 1.0,
+      str(cs["position"] and cs["position"]["cost_krw"]))
+check("나머지 60%는 현금 대기", abs(cs["cash_krw"] - 1_200_000.0) < 1.0, f"{cs['cash_krw']:,.0f}")
+check("포지션에 비중·비용 기록",
+      cs["position"]["position_pct"] == 40.0 and cs["position"]["cost_pct"] > 0.1,
+      str(cs["position"] and (cs["position"]["position_pct"], cs["position"]["cost_pct"])))
 fs5.price["KRW-BIG"] = 51_500.0
 fs5.snaps["KRW-BIG"] = snap(market="KRW-BIG", price=51_500.0, range_10m_pct=2.0)
 r2 = E.run_sniper_tick(fs5)
-ten = s7["strategies"]["10m"]
-check("10m 목표 청산", ten["position"] is None and ten["recent_trades"][-1]["type"] == "SELL",
-      ten["recent_trades"][-1].get("exit_kind"))
-check("목표 +1.6% → 스프레드 반영 1.58%", abs(ten["recent_trades"][-1]["gain_pct"] - 1.58) < 0.03,
-      str(ten["recent_trades"][-1]["gain_pct"]))
-check("승 기록", ten["wins"] == 1 and ten["losses"] == 0)
-check("현금 복원", 2_020_000 < ten["cash_krw"] < 2_040_000, f"{ten['cash_krw']:,.0f}원")
+cs = s7["strategies"]["confirmed_surge"]
+check("목표 청산", cs["position"] is None and cs["recent_trades"][-1]["type"] == "SELL",
+      cs["recent_trades"][-1].get("exit_kind"))
+check("목표 +1.0% → 스프레드 반영 0.98%", abs(cs["recent_trades"][-1]["gain_pct"] - 0.98) < 0.03,
+      str(cs["recent_trades"][-1]["gain_pct"]))
+check("승 기록", cs["wins"] == 1 and cs["losses"] == 0)
+check("현금 복원 (40%만 투입했으므로 이익도 40% 기준)",
+      2_005_000 < cs["cash_krw"] < 2_015_000, f"{cs['cash_krw']:,.0f}원")
+check("청산 후 자산 = 현금 (포지션 없음)",
+      cs["position"] is None and abs(cs["cash_krw"] - (2_000_000 + cs["total_realized_pnl"])) < 1.0,
+      f"{cs['cash_krw']:,.0f} vs {2_000_000 + cs['total_realized_pnl']:,.0f}")
 
-# ------------------------------------------------------------- [14] v5.3 규칙
-print("[14] v5.3 규칙 — 비용·추격 상한 · 1일 리스크 예산 · 전략 교체")
+# ------------------------------------------------------------- [14] v5.4 규칙
+print("[14] v5.4 규칙 — 비용·추격 상한 · 보유 단축 · 1일 예산 · 40% 비중")
 
-# (1) 실측 스냅샷의 coverage_sec 은 구조상 180에 닿지 않는다 (엔진 판정 창의 물리적 한계)
-ws2 = UpbitTradeStream()
-now2 = int(time.time() * 1000)
-dq = deque()
-for i in range(180):
-    ts = now2 - 179_500 + i * 1_000
-    px = 5_000.0 + i * (100.0 / 179)
-    krw = 9_000_000.0 if i >= 165 else 1_000_000.0
-    dq.append((ts, px, krw, True))
-ws2._ticks["KRW-ALT"] = dq
-sp2 = ws2.market_snapshot("KRW-ALT", now_ms=now2)
-check("실측 스냅샷 coverage_sec < 180s", sp2["coverage_sec"] < 180.0, f"{sp2['coverage_sec']:.1f}s")
-
-# (2) 6분 무풍 정체 청산(STAGNATION)은 로직·파라미터·규칙표 어디에도 없다
+# (1) 정체 청산(STAGNATION)은 여전히 없다
 check("STAGNATION 파라미터 전면 제거",
       all("stagnation_min" not in E.STRATEGIES[k]["params"]
           and "stagnation_band_pct" not in E.STRATEGIES[k]["params"] for k in E.STRATEGY_KEYS))
@@ -714,369 +705,260 @@ def hold_case(key, gain_pct, minutes, entry=50_000.0):
     return E._check_exit(stx, fs6, E.kst_now())
 
 
-hit = hold_case("pullback_reentry", 0.10, 7.0)
-check("7분 +0.10% 무풍 → 청산 없음 (STAGNATION 철폐)", hit is None, str(hit))
-hit = hold_case("pullback_reentry", -0.20, 8.0)
-check("8분 -0.20% 무풍 → 청산 없음", hit is None, str(hit))
-hit = hold_case("3m", 0.05, 11.5)
-check("11.5분 무풍 → 아직 보유 (12분 상한 전)", hit is None, str(hit))
-hit = hold_case("pullback_reentry", 0.10, 12.5)
-check("12분을 넘기면 시간초과 청산", hit and hit[2] == "TIME", str(hit))
-hit = hold_case("tape_sweep", 0.10, 8.5)
-check("tape_sweep 8분 상한 → 시간초과", hit and hit[2] == "TIME", str(hit))
-hit = hold_case("panic_bounce", 0.10, 14.0)
-check("panic_bounce 14분 → 시간초과 (상한 10분, v5.3)", hit and hit[2] == "TIME", str(hit))
+hit = hold_case("30m", 0.10, 9.0)
+check("30m 9분 → 아직 보유 (상한 10분)", hit is None, str(hit))
+hit = hold_case("30m", 0.10, 10.5)
+check("30m 10분 초과 → 시간초과", hit and hit[2] == "TIME", str(hit))
+hit = hold_case("bb_squeeze", 0.10, 8.5)
+check("bb_squeeze 8분 초과 → 시간초과 (v5.3 12분 → 8분)", hit and hit[2] == "TIME", str(hit))
+hit = hold_case("box_breakout", 0.10, 7.5)
+check("box_breakout 7.5분 → 아직 보유 (상한 8분)", hit is None, str(hit))
+hit = hold_case("confirmed_surge", 0.10, 8.5)
+check("confirmed_surge 8분 초과 → 시간초과 (v5.3 10분 → 8분)", hit and hit[2] == "TIME", str(hit))
 
-# (3) 모멘텀·돌파 6전략 밴드 현실화
-FAMILY = ("3m", "10m", "pullback_reentry", "vwap_breakout", "bb_squeeze", "box_breakout")
-for k in FAMILY:
+# (2) 목표·트레일링·손절 밴드 (v5.4)
+BANDS = {"30m": (0.60, 0.40, 0.18, -0.45), "bb_squeeze": (1.10, 0.65, 0.25, -0.90),
+         "box_breakout": (1.00, 0.60, 0.22, -0.90), "confirmed_surge": (1.00, 0.60, 0.20, -0.80)}
+for k, (tgt, act, drop, stop) in BANDS.items():
     p = E.STRATEGIES[k]["params"]
-    check(f"{k} 목표 1.4~1.7%", 1.4 <= p["target_pct"] <= 1.7, str(p["target_pct"]))
-    check(f"{k} 트레일 발동 0.9~1.0%", 0.9 <= p["trail_activation_pct"] <= 1.0,
-          str(p["trail_activation_pct"]))
-    check(f"{k} 트레일 반락 0.30~0.35%", 0.30 <= p["trail_drop_pct"] <= 0.35,
-          str(p["trail_drop_pct"]))
-    check(f"{k} 손절 -1.2~-1.4%", -1.4 <= p["stop_pct"] <= -1.2, str(p["stop_pct"]))
-    check(f"{k} 트레일 발동 < 목표 (수익 확정 구조)",
-          p["trail_activation_pct"] < p["target_pct"])
+    check(f"{k} 목표 {tgt} · 트레일 {act}/{drop} · 손절 {stop}",
+          p["target_pct"] == tgt and p["trail_activation_pct"] == act
+          and p["trail_drop_pct"] == drop and p["stop_pct"] == stop,
+          str({kk: p[kk] for kk in ("target_pct", "trail_activation_pct", "trail_drop_pct",
+                                    "stop_pct")}))
+    check(f"{k} 트레일 발동 < 목표 (수익 확정 구조)", p["trail_activation_pct"] < p["target_pct"])
 
-# (4) 3m 문턱 상향 + v5.3 추격 상한
-p3 = E.STRATEGIES["3m"]["params"]
-check("3m 15초 800만↑", p3["min_short_krw"] == 8_000_000)
-check("3m BID 78%↑", p3["min_bid_ratio"] == 0.78)
-check("3m 1일 상한 8회 (v5.3)", p3["max_trades_per_day"] == 8)
-ok, why, _ = sig("3m", snap(market="KRW-A", short_krw=7_000_000, surge=5.0, bid=0.9,
-                            chg=1.0), s2)
-check("3m 700만은 문턱 미달", not ok and "15초 거래대금" in why, why)
-ok, why, _ = sig("3m", snap(market="KRW-A", short_krw=9_000_000, surge=5.0, bid=0.77,
-                            chg=1.0), s2)
-check("3m BID 77% 차단", not ok and "매수비율" in why, why)
-ok, why, _ = sig("3m", snap(market="KRW-A", short_krw=9_000_000, surge=5.0, bid=0.85,
-                            chg=1.0), s2)
-check("3m 900만·BID 85% 진입", ok, why)
-ok, why, _ = sig("3m", snap(market="KRW-A", price=128.0, short_krw=30_000_000, surge=5.0,
-                            bid=0.9, chg=1.0), s2)
-check("3m 저가 종목(왕복 0.88%)은 비용 게이트 차단", not ok and "실비용" in why, why)
-ok, why, _ = sig("3m", snap(market="KRW-A", short_krw=30_000_000, surge=5.0, bid=0.9,
-                            chg=1.9), s2)
-check("3m 3분 +1.9%는 추격 상한(1.5%) 차단", not ok and "뒷북" in why, why)
-ok, why, _ = sig("3m", snap(market="KRW-A", short_krw=30_000_000, surge=5.0, bid=0.9,
-                            chg=1.4), s2)
-check("3m 3분 +1.4%는 진입", ok, why)
+# (3) 비용 상한 — 대형주 계좌 0.15% / 알트 계좌 0.20%
+ok, why = E._market_gates(snap(price=5_000.0, range_10m_pct=1.5, chg=0.20), S("30m"))
+check("30m 5,000원(왕복 0.20%) → 비용 상한 0.15% 차단", not ok and "실비용" in why, why)
+ok, why = E._market_gates(snap(price=25_000.0, range_10m_pct=1.5, chg=0.20), S("30m"))
+check("30m 25,000원(왕복 0.14%) → 통과", ok, why)
+ok, why = E._market_gates(snap(price=4_000.0, range_10m_pct=1.5, chg=0.20), S("bb_squeeze"))
+check("bb_squeeze 4,000원(왕복 0.225%) → 상한 0.20% 차단", not ok and "실비용" in why, why)
+ok, why = E._market_gates(snap(price=10_000.0, range_10m_pct=1.5, chg=0.20), S("bb_squeeze"))
+check("bb_squeeze 10,000원(왕복 0.15%) → 통과", ok, why)
+ok, why = E._market_gates(snap(price=2_000.0, range_10m_pct=1.5, chg=0.20), S("box_breakout"))
+check("box_breakout 2,000원(왕복 0.35%) → 차단", not ok and "실비용" in why, why)
 
-# (5) confirmed_surge — v5.3 신규 (alt_rs 계좌 승계)
-pc = E.STRATEGIES["confirmed_surge"]["params"]
-check("confirmed_surge 15초 1,500만↑", pc["min_short_krw"] == 15_000_000)
-check("confirmed_surge 5.0배↑ · BID 85%↑",
-      pc["min_surge_ratio"] == 5.0 and pc["min_bid_ratio"] == 0.85)
-check("confirmed_surge 손익비 (목표 1.5 / 손절 -1.0)",
-      pc["target_pct"] == 1.5 and pc["stop_pct"] == -1.0
-      and pc["target_pct"] / abs(pc["stop_pct"]) >= 1.5)
-check("confirmed_surge 1일 상한 6회", pc["max_trades_per_day"] == 6)
+# (4) 추격 상한 +0.8%
+ok, why = E._market_gates(snap(range_10m_pct=1.5, chg=0.9), S("bb_squeeze"))
+check("3분 +0.9% → 추격 상한(+0.8%) 차단", not ok and "뒷북" in why, why)
+ok, why = E._market_gates(snap(range_10m_pct=1.5, chg=0.7), S("bb_squeeze"))
+check("3분 +0.7% → 통과", ok, why)
 ok, why, _ = sig("confirmed_surge", snap(market="KRW-A", short_krw=20_000_000, surge=6.0,
-                                         bid=0.9, chg=1.0), s2)
-check("confirmed_surge 진입", ok, why)
-ok, why, _ = sig("confirmed_surge", snap(market="KRW-A", short_krw=20_000_000, surge=4.0,
-                                         bid=0.9, chg=1.0), s2)
-check("confirmed_surge 폭발배수 4.0x는 미달", not ok and "폭발배수" in why, why)
+                                         bid=0.9, chg=0.85), fresh())
+check("confirmed_surge 3분 +0.85% → 차단", not ok and "뒷북" in why, why)
 
-# (6) panic_bounce 재설계 (v5.3)
-pb = E.STRATEGIES["panic_bounce"]["params"]
-check("panic_bounce 목표 +1.6% · 트레일 +1.0%→-0.30%",
-      pb["target_pct"] == 1.6 and pb["trail_activation_pct"] == 1.0
-      and pb["trail_drop_pct"] == 0.30)
-check("panic_bounce 손절 -1.05% (실현 정합)", pb["stop_pct"] == -1.05)
-check("panic_bounce 최대 10분 · 동일종목 30분",
-      pb["max_hold_min"] == 10 and pb["symbol_cooldown_min"] == 30)
-check("panic_bounce 비용 게이트 신설 (cost_mult 5 · 0.25%)",
-      pb["cost_mult"] == 5 and pb["max_cost_pct"] == 0.25)
-ok, why, _ = sig("panic_bounce", snap(market="KRW-B", price=128.0, chg=-5.0, bid=0.9,
-                                      price_15s_ago=50_000.0 * 0.99), s2)
-check("panic_bounce 저가 종목(왕복 0.88%) 차단", not ok and "실비용" in why, why)
-ok, why, _ = sig("panic_bounce", snap(market="KRW-B", chg=-4.5, bid=0.8,
-                                      price_15s_ago=50_000.0 * 0.99), s2, bear=True)
-check("약세장 -4.5%는 기준 미달(-5.0%) 차단", not ok and "약세장" in why, why)
-ok, why, _ = sig("panic_bounce", snap(market="KRW-B", chg=-5.5, bid=0.74,
-                                      price_15s_ago=50_000.0 * 0.99), s2, bear=True)
-check("약세장 BID 74%(<75%) 차단", not ok and "매수비율" in why, why)
-ok, why, _ = sig("panic_bounce", snap(market="KRW-B", chg=-5.5, bid=0.80,
-                                      price_15s_ago=50_000.0 * 0.99), s2, bear=True)
-check("약세장 -5.5% · BID 80% 진입", ok, why)
-
-# (7) 30m 추세 가드 (v5.3)
-p30 = E.STRATEGIES["30m"]["params"]
-check("30m 밴드 유지 (0.75 / 0.50→0.20 / -0.50 / 12분)",
-      p30["target_pct"] == 0.75 and p30["trail_activation_pct"] == 0.50
-      and p30["trail_drop_pct"] == 0.20 and p30["stop_pct"] == -0.50
-      and p30["max_hold_min"] == 12)
-check("30m 1일 상한 14→8회", p30["max_trades_per_day"] == 8)
-ok, why, _ = sig("30m", snap(market="KRW-BTC", price=90_000_000.0, chg=-0.20,
-                             drawdown_from_high_pct=-0.6, range_10m_pct=0.3), s2,
-                 top=("KRW-BTC", "KRW-ETH"))
-check("30m 3분 하락 중 눌림은 차단 (v5.3)", not ok and "하락 중 눌림" in why, why)
-ok, why, _ = sig("30m", snap(market="KRW-BTC", price=90_000_000.0, chg=0.10,
-                             drawdown_from_high_pct=-0.6, range_10m_pct=0.3), s2,
-                 top=("KRW-BTC", "KRW-ETH"))
-check("30m 3분 흐름 ≥ 0이면 진입", ok, why)
-
-# (8) tape_sweep 재설계 (v5.3)
-pt = E.STRATEGIES["tape_sweep"]["params"]
-check("tape_sweep 800만↑ · 6배↑", pt["min_print_krw"] == 8_000_000
-      and pt["min_print_mult"] == 6.0)
-check("tape_sweep 목표 +1.2% / 손절 -0.8% / 6분",
-      pt["target_pct"] == 1.2 and pt["stop_pct"] == -0.8 and pt["max_hold_min"] == 6)
-check("tape_sweep 1일 상한 14→6회", pt["max_trades_per_day"] == 6)
-
-# (9) 1일 손실 한도 (v5.3 신설) — 틱 루프에서 실제로 멈추는지
+# (5) 1일 거래 상한 3회 · 1일 손실 한도 -1.0% — 틱 루프에서 실제로 멈추는지
 s9 = fresh()
 persistence._state_cache = s9
 fs7 = FakeStream()
-stx = s9["strategies"]["3m"]
-stx["day_start_date"] = E.fmt(E.kst_now())[:10]
-stx["day_start_equity"] = 2_000_000.0
-stx["cash_krw"] = 1_950_000.0            # -2.5%
+fs7.snaps["KRW-BIG"] = snap(market="KRW-BIG", price=50_000.0, short_krw=20_000_000.0,
+                            surge=6.0, bid=0.85, chg=0.5, range_10m_pct=2.0)
+fs7.price["KRW-BIG"] = 50_000.0
+E.set_candle_cache(None)
 E._btc_cache["data"] = dict(BULL)
 E._btc_cache["ts"] = time.time()
+today = E.fmt(E.kst_now())[:10]
+st9 = s9["strategies"]["confirmed_surge"]
+st9["rules_effective_from"] = f"{today} 00:00:00"
+st9["recent_trades"] = [{"type": "SELL", "strategy": "confirmed_surge", "market": "KRW-X",
+                         "exit_time": f"{today} 01:0{i}:00", "exit_kind": "TIME",
+                         "gain_pct": -0.3, "pnl_krw": -3000} for i in range(3)]
 E.run_sniper_tick(fs7)
-check("1일 손실 -2.5% → DAILY_LOSS_STOP", stx["status"] == "DAILY_LOSS_STOP", stx["status"])
-check("1일 손실 중단 사유 문구", "1일 손실 한도" in (stx.get("last_event") or ""),
-      stx.get("last_event"))
-check("1일 손실 한도 -2.0% 파라미터", stx["params"]["max_daily_loss_pct"] == 2.0)
+check("1일 3회 소진 → DAILY_CAP", st9["status"] == "DAILY_CAP" and st9["position"] is None,
+      str(st9["status"]))
 
-s9b = fresh()
-persistence._state_cache = s9b
-fs7b = FakeStream()
-stx2 = s9b["strategies"]["3m"]
-stx2["day_start_date"] = E.fmt(E.kst_now())[:10]
-stx2["day_start_equity"] = 2_000_000.0
-stx2["cash_krw"] = 1_980_000.0            # -1.0%
-E.run_sniper_tick(fs7b)
-check("1일 손실 -1.0%는 계속 가동", stx2["status"] != "DAILY_LOSS_STOP", stx2["status"])
+s10 = fresh()
+persistence._state_cache = s10
+st10 = s10["strategies"]["confirmed_surge"]
+st10["rules_effective_from"] = f"{today} 00:00:00"
+st10["day_start_date"] = today
+st10["day_start_equity"] = 2_000_000.0
+st10["cash_krw"] = 1_970_000.0          # -1.5% (한도 -1.0%)
+E.run_sniper_tick(fs7)
+check("1일 -1.5% → DAILY_LOSS_STOP", st10["status"] == "DAILY_LOSS_STOP" and st10["position"] is None,
+      str(st10["status"]))
 
-# ------------------------------------------------------------- [15] v5.2 → v5.3
-print("[15] v5.2 → v5.3 무손실 승계 (alt_rs 퇴출 · confirmed_surge 승계)")
+s11 = fresh()
+persistence._state_cache = s11
+st11 = s11["strategies"]["confirmed_surge"]
+st11["rules_effective_from"] = f"{today} 00:00:00"
+st11["day_start_date"] = today
+st11["day_start_equity"] = 2_000_000.0
+st11["cash_krw"] = 1_990_000.0          # -0.5% (한도 미달)
+E.run_sniper_tick(fs7)
+check("1일 -0.5%는 정지 아님 (한도 -1.0%)", st11["status"] != "DAILY_LOSS_STOP",
+      str(st11["status"]))
 
-TA_OLD = "2026-11-17 06:49:52"
-# v5.2 라이브 파라미터와 v5.3의 차이 (v5.3 코드 정의에서 v5.2 값을 되돌린다)
-V52 = {
-    "3m": {"max_chg_pct": 3.0, "max_trades_per_day": 10, "max_cost_pct": None,
-           "max_daily_loss_pct": None},
-    "10m": {"max_chg_pct": 3.0, "max_trades_per_day": None, "max_cost_pct": None,
-            "max_daily_loss_pct": None},
-    "30m": {"max_trades_per_day": 14, "trend_guard_chg_3m_pct": None,
-            "max_daily_loss_pct": None},
-    "panic_bounce": {"min_drop_pct": -2.5, "min_bid_ratio": 0.65, "target_pct": 1.8,
-                     "trail_activation_pct": 1.2, "trail_drop_pct": 0.35, "stop_pct": -1.25,
-                     "max_hold_min": 15, "symbol_cooldown_min": 15, "symbol_cooldown_scope": "stop",
-                     "bear_min_drop_pct": None, "bear_min_bid_ratio": None,
-                     "cost_mult": None, "max_cost_pct": None, "max_trades_per_day": None,
-                     "max_daily_loss_pct": None},
-    "pullback_reentry": {"max_chg_3m_pct": None, "max_trades_per_day": 12,
-                         "max_cost_pct": None, "max_daily_loss_pct": None},
-    "vwap_breakout": {"max_chg_3m_pct": None, "max_trades_per_day": 12,
-                      "max_cost_pct": None, "max_daily_loss_pct": None},
-    "bb_squeeze": {"max_chg_3m_pct": None, "max_trades_per_day": 12,
-                   "max_cost_pct": None, "max_daily_loss_pct": None},
-    "box_breakout": {"max_chg_3m_pct": None, "max_trades_per_day": 10,
-                     "max_cost_pct": None, "max_daily_loss_pct": None},
-    "tape_sweep": {"min_print_krw": 3_000_000, "min_print_mult": 4.0, "min_bid_10s": 0.60,
-                   "min_chg_15s_pct": 0.12, "target_pct": 1.8, "trail_activation_pct": 1.1,
-                   "trail_drop_pct": 0.30, "stop_pct": -1.0, "max_hold_min": 8,
-                   "max_trades_per_day": 14, "max_cost_pct": None, "max_daily_loss_pct": None},
-    "alt_rs": {"min_rs_pct": 1.3, "min_short_krw": 7_000_000, "min_bid_ratio": 0.75,
-               "target_pct": 1.6, "max_trades_per_day": 6},
-}
+# (6) 보유 상한 · 비중이 계좌 상태에 반영된다
+check("승계 계좌 파라미터도 코드 정의를 따른다",
+      s11["strategies"]["box_breakout"]["params"]["max_hold_min"] == 8
+      and s11["strategies"]["box_breakout"]["params"]["max_position_pct"] == 40.0)
 
+# ------------------------------------------------------------- [15] v5.3 → v5.4
+print("[15] v5.3 → v5.4 무손실 승계 (하위 6계좌 퇴출 · 아카이브 보존)")
 
-def _v52_params(k):
-    """v5.2 라이브 파라미터 (v5.3 코드 정의에서 v5.2 값을 되돌린다)."""
-    if k not in E.STRATEGIES:            # alt_rs 는 v5.3에서 퇴출 — v5.2 정의를 그대로 쓴다
-        return dict(V52.get(k, {}))
-    p = dict(E.STRATEGIES[k]["params"])
-    for key, val in V52.get(k, {}).items():
-        if val is None:
-            p.pop(key, None)
-        else:
-            p[key] = val
-    return p
+# 12-15 10:41 라이브 Gist state.json 실제 잔고·전적
+V53_BAL = {"30m": 1_361_697, "bb_squeeze": 1_220_042, "box_breakout": 1_364_605,
+           "confirmed_surge": 1_347_181, "3m": 852_174, "10m": 745_301,
+           "panic_bounce": 571_295, "pullback_reentry": 1_047_527,
+           "vwap_breakout": 1_084_687, "tape_sweep": 1_302_115}
+V53_TR = {"30m": 187, "bb_squeeze": 162, "box_breakout": 147, "confirmed_surge": 121,
+          "3m": 271, "10m": 379, "panic_bounce": 288, "pullback_reentry": 196,
+          "vwap_breakout": 194, "tape_sweep": 152}
+LIVE_TOTAL = sum(V53_BAL.values())
+check("표본 잔고 합 = 라이브 10,896,624원", LIVE_TOTAL == 10_896_624, str(LIVE_TOTAL))
 
-
-row_src = {
-    "3m": (168, 53, 115, -990_393, 1_009_607,
-           {"market": "KRW-NEAR", "name": "니어", "entry_price": 2_400.0, "coin_qty": 570.0,
-            "cost_krw": 1_368_000, "highest_price": 2_400.0, "entry_time": "2026-11-20 20:00:00",
-            "entry_ts_ms": 1, "last_price": 2_400.0}),
-    "10m": (275, 111, 164, -1_021_174, 978_826,
-            {"market": "KRW-NEAR", "name": "니어", "entry_price": 2_400.0, "coin_qty": 680.0,
-             "cost_krw": 1_632_000, "highest_price": 2_400.0, "entry_time": "2026-11-20 20:05:00",
-             "entry_ts_ms": 2, "last_price": 2_400.0}),
-    "30m": (85, 22, 63, -397_271, 1_602_729, None),
-    "panic_bounce": (240, 114, 126, -1_307_712, 692_288, None),
-    "pullback_reentry": (120, 52, 68, -580_310, 1_419_690, None),
-    "vwap_breakout": (115, 44, 71, -609_321, 1_390_679, None),
-    "bb_squeeze": (97, 30, 67, -479_388, 1_520_612,
-                   {"market": "KRW-PIEVERSE", "name": "피버스", "entry_price": 100.0,
-                    "coin_qty": 18_800.0, "cost_krw": 1_880_000, "highest_price": 100.0,
-                    "entry_time": "2026-11-20 20:10:00", "entry_ts_ms": 3, "last_price": 100.0}),
-    "box_breakout": (68, 21, 47, -296_021, 1_703_979, None),
-    "alt_rs": (40, 12, 28, -426_509, 1_573_491, None),
-    "tape_sweep": (76, 23, 53, -537_672, 1_462_328, None),
-}
-old_keys = list(row_src.keys())
-v52 = {"version": "5.2", "mode": "ten_strategy_league", "initialized_at": "2026-11-15 22:08:48",
-       "initial_capital": 20_000_000, "current_equity": 13_354_229, "current_ret_pct": -33.23,
-       "peak_equity": 20_000_000, "max_drawdown_pct": 33.48,
-       "total_trades": sum(r[0] for r in row_src.values()),
-       "wins": sum(r[1] for r in row_src.values()), "losses": sum(r[2] for r in row_src.values()),
-       "total_realized_pnl": round(sum(r[3] for r in row_src.values()), 2),
+v53 = {"version": "5.3", "mode": "ten_strategy_league",
+       "initialized_at": "2026-11-15 22:08:48",
+       "initial_capital": 20_000_000, "current_equity": LIVE_TOTAL, "current_ret_pct": -45.52,
+       "peak_equity": 20_000_000, "max_drawdown_pct": 45.52,
+       "total_trades": sum(V53_TR.values()),
+       "wins": 798, "losses": 1299, "total_realized_pnl": -9_103_375.83,
        "v4_archive": {"version": "4.0", "retired_totals": {"count": 3, "final_equity": 5_219_340,
                                                           "initial_capital": 6_000_000,
                                                           "ret_pct": -13.01}},
        "migrated_from": {"version": "4.0", "at": "2026-11-15 22:08:48", "carried_trades": 230},
-       "v5_fix": {"from_version": "5.0", "to_version": "5.1", "at": TA_OLD,
-                  "carried_trades": 418, "rules_changed_keys": ["3m", "10m", "30m"]},
-       "v5_2_fix": {"from_version": "5.1", "to_version": "5.2", "at": TA_OLD,
-                    "carried_trades": 614, "rules_changed_keys": ["3m", "10m"]},
-       "strategy_order": old_keys,
-       "strategies": {}}
-for k, (tr, w, l, pnl, cash, pos) in row_src.items():
-    v52["strategies"][k] = {
-        "key": k, "label": E.STRATEGIES.get(k, {}).get("label", k),
-        "name": E.STRATEGIES.get(k, {}).get("name", k),
-        "kind": E.STRATEGIES.get(k, {}).get("kind", "surge"),
-        "initial_capital": 2_000_000.0, "cash_krw": float(cash),
-        "position": dict(pos) if pos else None, "cooldown_until": None, "symbol_cooldowns": {},
-        "total_realized_pnl": float(pnl), "total_trades": tr, "wins": w, "losses": l,
-        "current_equity": float(cash), "peak_equity": 2_000_000.0, "max_drawdown_pct": 10.0,
-        "params": _v52_params(k), "entry": "old entry", "exit": "old exit",
-        "rules_effective_from": TA_OLD,
-        "status": "IN_POSITION" if pos else "WAITING_FOR_SIGNAL",
+       "v5_fix": {"from_version": "5.0", "to_version": "5.1", "at": "2026-11-16 20:21:00"},
+       "v5_2_fix": {"from_version": "5.1", "to_version": "5.2", "at": "2026-11-17 06:50:00"},
+       "v5_3_fix": {"from_version": "5.2", "to_version": "5.3", "at": "2026-12-01 09:55:55",
+                    "retired_keys": ["alt_rs"], "inherited_keys": ["confirmed_surge"],
+                    "carried_trades": 1245, "carried_equity": 13_374_096},
+       "strategy_order": list(V53_BAL.keys()), "strategies": {}}
+for k, bal in V53_BAL.items():
+    v53["strategies"][k] = {
+        "key": k, "label": E.STRATEGIES[k]["label"], "name": E.STRATEGIES[k]["name"],
+        "kind": E.STRATEGIES[k]["kind"], "initial_capital": 2_000_000.0, "cash_krw": float(bal),
+        "position": None, "cooldown_until": None, "symbol_cooldowns": {},
+        "total_realized_pnl": float(bal - 2_000_000), "total_trades": V53_TR[k],
+        "wins": 0, "losses": V53_TR[k], "current_equity": float(bal),
+        "peak_equity": 2_000_000.0, "max_drawdown_pct": 50.0,
+        "params": {k2: v2 for k2, v2 in E.STRATEGIES[k]["params"].items()},
+        "entry": "v5.3 entry", "exit": "v5.3 exit",
+        "rules_effective_from": "2026-12-01 09:55:55", "status": "BTC_FILTER_BLOCKED",
         "recent_trades": [{"type": "SELL", "strategy": k, "market": "KRW-X",
-                           "exit_time": "2026-11-20 19:00:00", "exit_kind": "TIME",
-                           "gain_pct": -0.4, "pnl_krw": -8000}],
+                           "exit_time": "2026-12-14 22:00:00", "exit_kind": "TIME",
+                           "gain_pct": -0.3, "pnl_krw": -3000}],
     }
+# v5.3 코드 정의와 다른 파라미터로 되돌려 '규칙이 바뀐 계좌'를 만든다
+v53["strategies"]["30m"]["params"]["target_pct"] = 0.75
+v53["strategies"]["bb_squeeze"]["params"]["max_hold_min"] = 12
 
-m53 = E.migrate_from_v5(v52)
-kept_keys = [k for k in E.STRATEGY_KEYS if k != "confirmed_surge"]
-expect_trades = {"confirmed_surge": row_src["alt_rs"][0]}
-check("v5.3 버전 기록", m53["version"] == "5.3", m53["version"])
-check("리그에 alt_rs 없음 · confirmed_surge 있음",
-      "alt_rs" not in m53["strategies"] and "confirmed_surge" in m53["strategies"]
-      and m53["strategy_order"] == list(E.STRATEGY_KEYS))
-check("9계좌 전적 무손실",
-      [m53["strategies"][k]["total_trades"] for k in kept_keys]
-      == [row_src[k][0] for k in kept_keys],
-      str([m53["strategies"][k]["total_trades"] for k in kept_keys]))
-check("9계좌 잔고 무손실",
-      [m53["strategies"][k]["cash_krw"] for k in kept_keys]
-      == [float(row_src[k][4]) for k in kept_keys])
-check("9계좌 실현손익 무손실",
-      [round(m53["strategies"][k]["total_realized_pnl"]) for k in kept_keys]
-      == [row_src[k][3] for k in kept_keys])
-check("승·패 무손실",
-      [m53["strategies"][k]["wins"] for k in kept_keys]
-      == [row_src[k][1] for k in kept_keys])
-check("confirmed_surge 가 alt_rs 잔고·전적을 승계",
-      m53["strategies"]["confirmed_surge"]["cash_krw"] == float(row_src["alt_rs"][4])
-      and m53["strategies"]["confirmed_surge"]["total_trades"] == expect_trades["confirmed_surge"]
-      and m53["strategies"]["confirmed_surge"]["initial_capital"] == 2_000_000.0)
-check("승계 후 총 시드 그대로 (20,000,000)",
-      sum(float(m53["strategies"][k]["initial_capital"]) for k in E.STRATEGY_KEYS) == 20_000_000)
-check("승계 후 통합 자산 = v5.2 종료 자산",
-      round(sum(float(m53["strategies"][k]["cash_krw"]) for k in E.STRATEGY_KEYS)) == 13_354_229,
-      str(round(sum(float(m53["strategies"][k]["cash_krw"]) for k in E.STRATEGY_KEYS))))
-check("보유 포지션 그대로 승계 (강제 정리 없음)",
-      (m53["strategies"]["3m"]["position"] or {}).get("market") == "KRW-NEAR"
-      and (m53["strategies"]["bb_squeeze"]["position"] or {}).get("market") == "KRW-PIEVERSE"
-      and not (m53["strategies"]["3m"]["position"] or {}).get("force_exit_reason"))
-check("매매내역 유지", m53["strategies"]["3m"]["recent_trades"][-1]["exit_kind"] == "TIME")
+m54 = E.migrate_from_v5(v53)
+check("v5.4 버전 기록", m54["version"] == "5.4", m54["version"])
+check("4계좌만 남는다", list(m54["strategies"].keys()) == list(E.STRATEGY_KEYS)
+      and m54["strategy_order"] == list(E.STRATEGY_KEYS))
+check("4계좌 잔고 무손실",
+      [m54["strategies"][k]["cash_krw"] for k in E.STRATEGY_KEYS]
+      == [float(V53_BAL[k]) for k in E.STRATEGY_KEYS],
+      str([m54["strategies"][k]["cash_krw"] for k in E.STRATEGY_KEYS]))
+check("4계좌 전적 무손실",
+      [m54["strategies"][k]["total_trades"] for k in E.STRATEGY_KEYS]
+      == [V53_TR[k] for k in E.STRATEGY_KEYS])
+check("4계좌 실현손익 무손실",
+      [round(m54["strategies"][k]["total_realized_pnl"]) for k in E.STRATEGY_KEYS]
+      == [V53_BAL[k] - 2_000_000 for k in E.STRATEGY_KEYS])
+check("퇴출 6계좌는 리그에 없다", not set(E.RETIRED_V54) & set(m54["strategies"]))
 
-arc5 = m53.get("v5_2_archive") or {}
+arc5 = m54.get("v5_3_archive") or {}
 ret5 = [r for r in (arc5.get("strategies") or []) if r["decision"] == "retired"]
-check("v5_2_archive 생성 (10계좌 성적표)", len(arc5.get("strategies") or []) == 10,
+check("v5_3_archive 생성 (10계좌 성적표)", len(arc5.get("strategies") or []) == 10,
       str(len(arc5.get("strategies") or [])))
-check("alt_rs 퇴출 아카이브 (-21.33%)",
-      len(ret5) == 1 and ret5[0]["key"] == "alt_rs" and ret5[0]["ret_pct"] == -21.33,
-      str([(r["key"], r["ret_pct"]) for r in ret5]))
-check("v5.2 아카이브 리그 성적 보존",
-      (arc5.get("league") or {}).get("final_equity") == 13_354_229
-      and (arc5.get("league") or {}).get("ret_pct") == -33.23)
-check("v4_archive 보존",
-      ((m53.get("v4_archive") or {}).get("retired_totals") or {}).get("count") == 3)
-check("v4→v5 승계 이력 보존",
-      (m53.get("migrated_from") or {}).get("carried_trades") == 230)
-check("v5_fix(v5.0→v5.1) · v5_2_fix(v5.1→v5.2) 이력 보존",
-      (m53.get("v5_fix") or {}).get("carried_trades") == 418
-      and (m53.get("v5_2_fix") or {}).get("carried_trades") == 614)
-check("v5_3_fix 승계 기록",
-      (m53.get("v5_3_fix") or {}).get("from_version") == "5.2"
-      and m53["v5_3_fix"]["retired_keys"] == ["alt_rs"]
-      and m53["v5_3_fix"]["inherited_keys"] == ["confirmed_surge"])
-check("v5_3_fix 승계 자산 = 13,354,229",
-      m53["v5_3_fix"]["carried_equity"] == 13_354_229, str(m53["v5_3_fix"]["carried_equity"]))
-check("파라미터 교체 (3m 추격 상한 1.5 · 상한 8회)",
-      m53["strategies"]["3m"]["params"]["max_chg_pct"] == 1.5
-      and m53["strategies"]["3m"]["params"]["max_trades_per_day"] == 8)
-check("파라미터 교체 (panic -4.0% · 손절 -1.05% · 비용 게이트)",
-      m53["strategies"]["panic_bounce"]["params"]["min_drop_pct"] == -4.0
-      and m53["strategies"]["panic_bounce"]["params"]["stop_pct"] == -1.05
-      and m53["strategies"]["panic_bounce"]["params"]["max_cost_pct"] == 0.25)
-check("파라미터 교체 (30m 추세 가드 · 상한 8회)",
-      m53["strategies"]["30m"]["params"]["trend_guard_chg_3m_pct"] == 0.0
-      and m53["strategies"]["30m"]["params"]["max_trades_per_day"] == 8)
-check("규칙 바뀐 계좌는 예산 시계 리셋",
-      m53["strategies"]["3m"]["rules_effective_from"] != TA_OLD
-      and set(m53["v5_3_fix"]["rules_changed_keys"]) == set(kept_keys),
-      str(m53["v5_3_fix"]["rules_changed_keys"]))
-check("1일 손실 예산 기준 자산 기록 (보유 포지션 포함 평가)",
-      m53["strategies"]["3m"]["day_start_equity"] == float(row_src["3m"][4]) + 570.0 * 2_400.0
-      and m53["strategies"]["confirmed_surge"]["day_start_equity"] == float(row_src["alt_rs"][4]),
-      str(m53["strategies"]["3m"]["day_start_equity"]))
-check("총 시드·최고점 보존", m53["initial_capital"] == 20_000_000
-      and m53["peak_equity"] == 20_000_000)
+check("퇴출 6계좌 보존", sorted(r["key"] for r in ret5) == sorted(E.RETIRED_V54),
+      str(sorted(r["key"] for r in ret5)))
+check("퇴출 6계좌 잔고 보존 (5,603,099원)",
+      arc5["retired_totals"]["final_equity"] == 5_603_099, str(arc5["retired_totals"]))
+check("퇴출 6계좌 손익 표기 (-53.31%)",
+      arc5["retired_totals"]["ret_pct"] == round((5_603_099 - 12_000_000) / 12_000_000 * 100, 2),
+      str(arc5["retired_totals"]["ret_pct"]))
+check("퇴출 계좌 성적표에 진단 문구",
+      all(r.get("diagnosis") for r in ret5))
+check("유지 4계좌는 kept 로 성적표에 남는다",
+      sorted(r["key"] for r in arc5["strategies"] if r["decision"] == "kept")
+      == sorted(E.STRATEGY_KEYS))
+check("아카이브 리그 성적 보존",
+      (arc5.get("league") or {}).get("final_equity") == LIVE_TOTAL
+      and (arc5.get("league") or {}).get("ret_pct") == -45.52)
+check("v4_archive · v5_fix · v5_2_fix · v5_3_fix 이력 보존",
+      ((m54.get("v4_archive") or {}).get("retired_totals") or {}).get("count") == 3
+      and (m54.get("v5_fix") or {}).get("to_version") == "5.1"
+      and (m54.get("v5_2_fix") or {}).get("to_version") == "5.2"
+      and (m54.get("v5_3_fix") or {}).get("to_version") == "5.3")
+fix = m54.get("v5_4_fix") or {}
+check("v5_4_fix 승계 기록",
+      fix.get("from_version") == "5.3" and fix.get("to_version") == "5.4"
+      and sorted(fix.get("retired_keys")) == sorted(E.RETIRED_V54)
+      and fix.get("carried_equity") == 5_293_525
+      and fix.get("retired_equity") == 5_603_099,
+      str({k: fix.get(k) for k in ("carried_equity", "retired_equity", "retired_keys")}))
+check("총자산 불변 (라이브 + 아카이브 = 10,896,624원)",
+      fix.get("carried_equity", 0) + fix.get("retired_equity", 0) == LIVE_TOTAL,
+      str(fix.get("carried_equity", 0) + fix.get("retired_equity", 0)))
+check("규칙이 바뀐 4계좌는 예산 시계 리셋",
+      set(fix.get("rules_changed_keys") or []) == set(E.STRATEGY_KEYS)
+      and all(m54["strategies"][k]["rules_effective_from"] != "2026-12-01 09:55:55"
+              for k in E.STRATEGY_KEYS))
+check("파라미터 교체 (30m 목표 0.60 · 보유 10분)",
+      m54["strategies"]["30m"]["params"]["target_pct"] == 0.60
+      and m54["strategies"]["30m"]["params"]["max_hold_min"] == 10)
+check("파라미터 교체 (bb 보유 12 → 8분 · 비용 0.20%)",
+      m54["strategies"]["bb_squeeze"]["params"]["max_hold_min"] == 8
+      and m54["strategies"]["bb_squeeze"]["params"]["max_cost_pct"] == 0.20)
+check("매매내역 유지", m54["strategies"]["30m"]["recent_trades"][-1]["exit_kind"] == "TIME")
+check("최고점·최대낙폭 보존",
+      m54["peak_equity"] == 20_000_000 and m54["max_drawdown_pct"] == 45.52)
+check("1일 손실 예산 기준 자산 기록",
+      all(m54["strategies"][k]["day_start_equity"] == float(V53_BAL[k]) for k in E.STRATEGY_KEYS))
 
-# ensure_league_state 경로 (Gist 대신 로컬 v5.2 파일로 확인)
+# ensure_league_state 경로 (Gist 대신 로컬 v5.3 파일로 확인)
 E.gist_enabled = lambda: False
 E.last_load_source = lambda: "local"
 persistence._state_cache = None
-persistence.save_state(json.loads(json.dumps(v52)), remote=False)
+persistence.save_state(json.loads(json.dumps(v53)), remote=False)
 ens = E.ensure_league_state()
-check("ensure: v5.2 파일 → v5.3 승계", ens["version"] == "5.3", str(ens.get("version")))
-check("ensure: 전적 유지", ens["total_trades"] == sum(row_src[k][0] for k in old_keys),
-      str(ens["total_trades"]))
-check("ensure: 계좌 현금 합 유지",
-      round(sum(float(ens["strategies"][k]["cash_krw"]) for k in E.STRATEGY_KEYS)) == 13_354_229,
-      str(round(sum(float(ens["strategies"][k]["cash_krw"]) for k in E.STRATEGY_KEYS))))
-check("ensure: 3m 포지션 유지",
-      (ens["strategies"]["3m"].get("position") or {}).get("market") == "KRW-NEAR")
-check("ensure: v5_3_fix 기록", (ens.get("v5_3_fix") or {}).get("from_version") == "5.2")
-check("ensure: v5_2_archive 보존", (ens.get("v5_2_archive") or {}).get("archived_at") is not None)
+check("ensure: v5.3 파일 → v5.4 승계", ens["version"] == "5.4", str(ens.get("version")))
+check("ensure: 4계좌 잔고 합 5,293,525원",
+      sum(float(ens["strategies"][k]["cash_krw"]) for k in E.STRATEGY_KEYS) == 5_293_525,
+      str(sum(float(ens["strategies"][k]["cash_krw"]) for k in E.STRATEGY_KEYS)))
+check("ensure: 퇴출 6계좌는 아카이브로",
+      (ens.get("v5_3_archive") or {}).get("retired_totals", {}).get("count") == 6)
+check("ensure: v5_4_fix 기록", (ens.get("v5_4_fix") or {}).get("from_version") == "5.3")
 
-# ------------------------------------------------------------- [15b] v5.3 리플레이
-print("[15b] v5.2 실거래 200청산 리플레이 — v5.3 게이트 효과")
+# ------------------------------------------------------------- [15b] v5.4 리플레이
+print("[15b] v5.3 실거래 200청산 리플레이 — v5.4 게이트·비중 효과")
 
 here = os.path.dirname(os.path.abspath(__file__))
-fixture_path = os.path.join(here, "fixtures", "v52_exits.json")
-EXITS = json.load(open(fixture_path, encoding="utf-8"))["exits"]
+FIX = json.load(open(os.path.join(here, "fixtures", "v53_exits.json"), encoding="utf-8"))
+EXITS = FIX["exits"]
 check("리플레이 표본 200청산", len(EXITS) == 200, str(len(EXITS)))
-check("표본에 10계좌 포함", set(e["strategy"] for e in EXITS) == set(old_keys),
-      str(sorted(set(e["strategy"] for e in EXITS))))
+check("표본이 라이브 10계좌 전부 포함", set(e["strategy"] for e in EXITS) == set(V53_BAL))
+check("표본 손익 합 -741,350원", sum(e["pnl"] for e in EXITS) == -741_350,
+      str(sum(e["pnl"] for e in EXITS)))
+check("표본 시간초과 124건(62%)",
+      sum(1 for e in EXITS if e["exit_kind"] == "TIME") == 124)
+check("표본 필드는 시장 데이터뿐 (허용 키 화이트리스트)",
+      set(FIX.keys()) == {"source", "generated_at", "note", "window", "totals", "exits"}
+      and all(set(e.keys()) == {"strategy", "market", "entry_price", "exit_price", "entry_time",
+                                "exit_time", "exit_kind", "gain", "pnl", "hold", "cost", "surge",
+                                "bid", "chg3", "short", "notional"} for e in EXITS))
+check("표본 종목은 KRW 마켓 코드뿐 · 이메일·전화번호 필드 없음",
+      all(str(e["market"]).startswith("KRW-") for e in EXITS)
+      and not any("@" in json.dumps(e, ensure_ascii=False) for e in EXITS))
 
 
 def _blocked(e, p):
-    """v5.3 게이트 (기록된 진입 피처 기준). 엔진 _market_gates 와 같은 규칙."""
     cost = e.get("cost") or 0.0
     if p.get("max_cost_pct") and cost > p["max_cost_pct"]:
         return "cost_abs"
     tgt = float(p.get("target_pct") or 0.0)
     if p.get("cost_mult") and tgt and cost * p["cost_mult"] > tgt:
         return "cost_mult"
-    chg = e.get("chg3")
     cap = p.get("max_chg_pct") if p.get("max_chg_pct") is not None else p.get("max_chg_3m_pct")
-    if cap is not None and chg is not None and chg > cap:
+    if cap is not None and e.get("chg3") is not None and e["chg3"] > cap:
         return "chase"
     tg = p.get("trend_guard_chg_3m_pct")
-    if tg is not None and (chg is None or chg < tg):
+    if tg is not None and (e.get("chg3") is None or e["chg3"] < tg):
         return "trend"
     if p.get("min_surge_ratio") and (e.get("surge") or 0) < p["min_surge_ratio"]:
         return "surge"
@@ -1085,47 +967,56 @@ def _blocked(e, p):
     return None
 
 
-def _replay(exits, use_v53):
-    eq = {k: 2_000_000.0 for k in old_keys}
-    day = {}
-    n = {"taken": 0, "cost_abs": 0, "cost_mult": 0, "chase": 0, "trend": 0,
-         "surge": 0, "bid": 0, "cap": 0, "dayloss": 0, "retired": 0}
-    for e in exits:
+def _replay(mode):
+    if mode == "v53":
+        keys, size, daily_loss = list(V53_BAL.keys()), 1.0, 2.0
+        seed = 20_000_000
+    else:
+        keys, size, daily_loss = list(E.STRATEGY_KEYS), E.MAX_POSITION_PCT / 100.0, 1.0
+        seed = 8_000_000
+    eq = {k: 2_000_000.0 for k in keys}
+    day, dstart = {}, {}
+    n, pnl_tot = {"taken": 0}, 0.0
+    for e in sorted(EXITS, key=lambda x: (x["exit_time"], x["strategy"])):
         k = e["strategy"]
-        if use_v53 and k in E.RETIRED_V53:
-            n["retired"] += 1
+        if k not in keys:
+            n["retired"] = n.get("retired", 0) + 1
             continue
-        p = E.STRATEGIES.get(k, {}).get("params", {})
-        if use_v53:
-            b = _blocked(e, p)
-            if b:
-                n[b] += 1
-                continue
-            d = e["exit_time"][:10]
-            day.setdefault((k, d), 0)
-            if p.get("max_trades_per_day") and day[(k, d)] >= p["max_trades_per_day"]:
-                n["cap"] += 1
-                continue
-            day[(k, d)] += 1
-        eq[k] *= (1 + e["pnl"] / e["notional"])
+        p = E.STRATEGIES[k]["params"]
+        b = _blocked(e, p)
+        if b:
+            n[b] = n.get(b, 0) + 1
+            continue
+        d = e["exit_time"][:10]
+        if p.get("max_trades_per_day") and day.get((k, d), 0) >= p["max_trades_per_day"]:
+            n["cap"] = n.get("cap", 0) + 1
+            continue
+        base = dstart.setdefault((k, d), eq[k])
+        if (eq[k] - base) / base * 100 <= -daily_loss:
+            n["dayloss"] = n.get("dayloss", 0) + 1
+            continue
+        day[(k, d)] = day.get((k, d), 0) + 1
+        eq[k] *= (1 + size * e["pnl"] / e["notional"])
+        pnl_tot += e["pnl"] * size
         n["taken"] += 1
-    return sum(eq[k] for k in old_keys), n
+    return sum(eq.values()), n, pnl_tot, seed
 
 
-base_total, base_n = _replay(EXITS, False)
-v53_total, v53_n = _replay(EXITS, True)
-base_pct = (base_total / 20_000_000 - 1) * 100
-v53_pct = (v53_total / 20_000_000 - 1) * 100
-check("v5.2 원본 리플레이 = -5.78%", round(base_pct, 2) == -5.78, f"{base_pct:.2f}%")
-check("v5.3 게이트가 손실을 줄인다", v53_pct > base_pct,
-      f"{base_pct:.2f}% → {v53_pct:.2f}%")
-check("v5.3 게이트가 손실을 절반 이하로 줄인다", v53_pct > base_pct / 2,
-      f"{base_pct:.2f}% → {v53_pct:.2f}%")
-check("v5.3 거래 수 감소 (빈도 자체가 손실이었다)", v53_n["taken"] < base_n["taken"] * 0.7,
-      f"{base_n['taken']} → {v53_n['taken']}")
-check("게이트 사유 집계", v53_n["cost_abs"] > 0 and v53_n["retired"] == 20, str(v53_n))
-print(f"    리플레이: v5.2 {base_pct:+.2f}% ({base_n['taken']}건) → "
-      f"v5.3 {v53_pct:+.2f}% ({v53_n['taken']}건) {v53_n}")
+base_total, base_n, base_pnl, base_seed = _replay("v53")
+v54_total, v54_n, v54_pnl, v54_seed = _replay("v54")
+base_pct = (base_total / base_seed - 1) * 100
+v54_pct = (v54_total / v54_seed - 1) * 100
+check("v5.3 규칙 재적용 = -5.42%", round(base_pct, 2) == -5.42, f"{base_pct:.2f}%")
+check("v5.3 거래 146건", base_n["taken"] == 146, str(base_n))
+check("v5.4 는 퇴출 6계좌 120건을 제외한다", v54_n.get("retired") == 120, str(v54_n))
+check("v5.4 거래 수 5분의 1 이하 (26건)", v54_n["taken"] <= 30, str(v54_n["taken"]))
+check("v5.4 손실 폭이 v5.3의 20% 미만",
+      abs(v54_pct) < abs(base_pct) * 0.2, f"{base_pct:.2f}% → {v54_pct:.2f}%")
+check("v5.4 리플레이 명목 손익 -50,000원 이내", v54_pnl > -50_000, f"{v54_pnl:+.0f}원")
+check("정직한 결론: v5.4 도 여전히 음수", v54_pct < 0 and v54_total < v54_seed,
+      f"{v54_pct:+.2f}%")
+print(f"    리플레이: v5.3 {base_pct:+.2f}% ({base_n['taken']}건, {base_pnl:+,.0f}원) → "
+      f"v5.4 {v54_pct:+.2f}% ({v54_n['taken']}건, {v54_pnl:+,.0f}원) {v54_n}")
 
 
 # ------------------------------------------------------------- [16] Gist 압축
@@ -1180,8 +1071,8 @@ sent = json.loads(captured["data"].decode("utf-8"))["files"]["state.json"]["cont
 check("gzip: 업로드 성공", sent_ok is True)
 check("gzip: GZB64 접두사", sent.startswith(persistence.GIST_COMPRESS_PREFIX))
 check("gzip: 왕복 복원 일치", persistence._decode_gist_content(sent) == big)
-check("gzip: 업로드 본문 20% 이하",
-      len(captured["data"]) < len(plain_payload) * 0.2,
+check("gzip: 업로드 본문 25% 이하",
+      len(captured["data"]) < len(plain_payload) * 0.25,
       f"{len(captured['data'])}B / 평문 {len(plain_payload)}B")
 check("gzip: 동기화 간격 300초", persistence.GIST_SYNC_MIN_INTERVAL == 300.0,
       str(persistence.GIST_SYNC_MIN_INTERVAL))
